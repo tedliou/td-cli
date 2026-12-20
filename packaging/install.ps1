@@ -14,7 +14,7 @@ $names = @(
     "td-v$Version-windows-x86_64.zip",
     "td-daemon-v$Version-windows-x86_64.zip",
     "td-agent-cli-v$Version-windows-x86_64.zip",
-    "td-agent-component-v$Version-td2025.32050.zip"
+    "td-agent-component-v$Version-td__TOUCHDESIGNER_VERSION__.zip"
 )
 $temporary = Join-Path ([IO.Path]::GetTempPath()) ("td-cli-install-" + [guid]::NewGuid())
 $versionRoot = Join-Path $InstallRoot "versions\$Version"

@@ -7,8 +7,9 @@
 Prototype of a local, authenticated control path between Codex and a
 TouchDesigner Instance. The public `td` surface provides typed Operator and
 Parameter control plus bounded project observation, binary export, batch
-execution, project metadata, and event/error observation. It never exposes
-arbitrary Python or remote network control.
+execution, project metadata, and event/error observation. Arbitrary Python runs
+only through the explicit `python execute` Command, which runs it in the Instance
+as the Textport would. There is no remote network control.
 
 Cold process-service startup shares the visible `td --timeout` command budget (default 30 seconds), including readiness and Request waiting. `td-daemon start --timeout 30` sets its total startup budget. A launch timeout is an unknown outcome: inspect existing processes before opening again.
 
@@ -17,7 +18,9 @@ Cold process-service startup shares the visible `td --timeout` command budget (d
 ## Requirements
 
 - Windows x86-64
-- TouchDesigner `2025.32050`
+- TouchDesigner `2025.33550`, the one build td-cli supports
+  (`locked_touchdesigner_version` in [`agent/manifest.json`](agent/manifest.json)); other
+  builds, older ones included, are not supported
 
 <!-- doc-section: install -->
 
@@ -122,6 +125,7 @@ uv run ruff format --check .
 uv run mypy src
 uv lock --check
 uv run python -m td_cli.agent_tool inspect-source agent
+uv run td-agent inspect-artifact
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete contribution workflow. Changes to the
@@ -205,20 +209,21 @@ not report reads this way.
 
 ## Agent Component
 
-Reviewable files under `agent/` are canonical. `td-agent.tox` is a derived local
-artifact and is ignored by Git.
+Reviewable files under `agent/` are canonical. `td-agent.tox` is built from them
+inside the locked TouchDesigner and committed as `agent/artifact/td-agent.tox`,
+beside the `td-agent.tox.manifest.json` the build writes. Releases ship that file.
 
 ```powershell
 uv run td-agent inspect-source agent
-uv run td-agent build-instructions --output path\to\td-agent.tox --source agent
-uv run td-agent inspect-artifact path\to\td-agent.tox --source agent
+uv run td-agent build-instructions
+uv run td-agent inspect-artifact
 ```
 
-Artifact inspection requires the adjacent
-`td-agent.tox.manifest.json` written by the locked TouchDesigner build. It ties
-the artifact to the canonical source revision, TouchDesigner `2025.32050`, and
-the required DAT/operator topology. Actual `.tox` creation and Online Instance
-validation are performed locally in the locked TouchDesigner environment.
+`build-instructions` prints the Textport command that builds the artifact for the
+current source revision. `inspect-artifact` ties the artifact to that revision, the
+locked TouchDesigner build, and the required DAT/operator topology; CI runs it and
+fails while the committed artifact is stale. See
+[docs/release-operations.md](docs/release-operations.md).
 
 The Agent checks bounded outcome capacity, records the dispatch, and runs the
 Command in the `request_dispatch` callback, only for a dispatch carrying its
@@ -238,9 +243,11 @@ not supported.
 ## Upgrade the embedded Agent
 
 `td-agent upgrade-project` is the fixed offline upgrade entry point, independent
-of runtime Protocol. Its verified migration is canonical Agent 0.3.1 / 0.4.0 → 0.5.0
-on TouchDesigner 2025.32050; identical 0.5.0 is a no-op. Arbitrary historical
-or future versions are not implied. Save your work and close **all TouchDesigner
+of runtime Protocol. It replaces an approved canonical Agent, 0.3.1 to 1.0.0 as
+recorded in `src/td_cli/agent_upgrade.py`, with this release's Agent. Those Agents
+were locked to TouchDesigner 2025.32050, so a project last saved by that build is
+accepted; the upgraded project is opened in the locked build. An identical Agent
+is a no-op. Arbitrary historical or future versions are not implied. Save your work and close **all TouchDesigner
 processes** first: the command refuses active processes and never closes them.
 Use the new CLI bundle and its trusted artifact and manifest:
 
@@ -606,6 +613,44 @@ with `chop_channel_not_found`. NaN and infinite samples become `null`, counted i
 `non_finite_count`. At most 4096 values are returned per call; a larger request
 fails with `result_too_large` instead of truncating.
 
+<!-- doc-section: python-execute -->
+
+## Run Python in the Instance
+
+`python execute` runs Python source in the TouchDesigner Instance, as the
+Textport would:
+
+```powershell
+td --json --instance <selector> python execute --code "[c.name for c in op('/project1').children]"
+td --json --instance <selector> python execute --file .\inspect.py
+Get-Content .\inspect.py -Raw | td --json --instance <selector> python execute --file -
+```
+
+The Agent runs the source, at most 32 KiB of UTF-8, on the main thread inside the
+dispatch callback. Each run starts with fresh globals: the `td` module's names,
+`td` itself, `op`, `project`, `app`, and `me` as the root COMP `/`. Nothing
+persists between runs. The result holds the captured `stdout` and `stderr`. When
+the last statement is an expression, its value comes back as `value` with
+`value_type` `json` when JSON can carry it, otherwise as `value_repr` with
+`value_type` `repr`; without one, `value_type` is `none`. Each of these texts is
+cut at 32 KiB of JSON-escaped text and reports `stdout_truncated`,
+`stderr_truncated` or `value_truncated`.
+
+Source that does not compile fails with `python_syntax_error`, with its `line`
+and `offset`, and runs nothing. An exception fails with `python_exception`, its
+`exception_type`, `traceback`, and the output written before it. Nothing is
+rolled back: whatever the code changed before it raised stays changed. Without
+`--json`, `td` prints the traceback to stderr before the code. The Command is a
+mutation, so it is never part of `batch execute` or a Frame Batch, and after a
+timeout you query the Request instead of submitting the code again. It holds
+TouchDesigner's main thread while it runs; beyond the Daemon's 8-second execution
+lease the connection is treated as lost, and the Request waits for the Instance
+to return and may end `unknown`.
+
+Prefer a typed Command when one covers the task: it validates its input, reports
+an exact error code, and rolls a failed mutation back. Use `python execute` for
+what the typed Commands do not cover.
+
 <!-- doc-section: project-save -->
 ## Save the current project
 
@@ -633,28 +678,15 @@ parameters such as Select CHOP `channames` accept arbitrary strings; ordinary
 
 <!-- doc-section: operator-catalog -->
 
-The locked TouchDesigner 2025.32050 catalog covers 680 built-in types across all
-seven Operator families: 478 are supported by default, 165 side-effect or
-environment-dependent types require `ops create --allow-conditional`, 37 are
-unsupported, and none of those locked built-ins remain unknown. Custom,
-third-party, and later-build OP types are outside this inventory and are
-rejected as unknown until a matching locked-build probe classifies them. The
-machine-readable details and failure evidence are in
-[`agent/touchdesigner-2025.32050-operators.json`](agent/touchdesigner-2025.32050-operators.json).
-
-Unsupported types are: `audioenvelopeCHOP`, `audiomixCHOP`,
-`audiopitchshiftCHOP`, `bandeqCHOP`, `clipblender67CHOP`,
-`clipblenderosCHOP`, `engineoutCHOP`, `engineoutDAT`, `engineoutPOP`,
-`engineoutTOP`, `etherdreamCHOP`, `fontSOP`, `graphCOMP`, `heliosdacCHOP`,
-`indicesDAT`, `legacyoscillatorCHOP`, `networkCOMP`, `parametriceqCHOP`,
-`passfilterCHOP`, `phonemeCHOP`, `pitchCHOP`, `pointMAT`, `realsenseCHOP`,
-`scanCHOP`, `shaderSOP`, `sharedmeminMAT`, `sharedmemoutMAT`, `spectrumCHOP`,
-`svgTOP`, `touchinMAT`, `touchoutMAT`, `udtinDAT`, `udtoutDAT`, `webDAT`,
-`xblendCHOP`, `xclipblenderCHOP`, and `xdeformSOP`. They remain rejected until
-their non-default creation requirements can be proven and implemented with a
-typed adapter. Each future locked TouchDesigner build will be re-probed so new
-or changed types enter the same supported/conditional/unsupported/unknown
-review path.
+The catalog of the locked TouchDesigner build classifies every built-in type of
+all seven Operator families: supported by default; conditional, for side-effect
+or environment-dependent types that require `ops create --allow-conditional`; or
+unsupported, until their non-default creation requirements can be proven and
+implemented with a typed adapter. `td ops types` lists them offline. Custom,
+third-party, and other-build OP types are outside this inventory and are rejected
+as unknown. The machine-readable details and failure evidence are in
+[`agent/operator-catalog.json`](agent/operator-catalog.json), which a probe
+regenerates whenever the locked build changes.
 
 Create and rename reject collisions instead of accepting TouchDesigner's
 automatic naming. Connect rejects occupied inputs unless `--replace` is

@@ -1,3 +1,4 @@
+import json
 import subprocess
 from pathlib import Path
 
@@ -18,6 +19,7 @@ SECTIONS = (
     "trusted-tox-import",
     "operator-state",
     "dat-content",
+    "python-execute",
     "operator-catalog",
 )
 
@@ -28,6 +30,15 @@ def test_manuals_cross_link_and_share_stable_section_order() -> None:
         assert all(f"]({target})" in text for target in MANUALS)
         positions = [text.index(f"<!-- doc-section: {section} -->") for section in SECTIONS]
         assert positions == sorted(positions)
+
+
+def test_manuals_require_the_locked_touchdesigner_build() -> None:
+    locked = json.loads((ROOT / "agent/manifest.json").read_text(encoding="utf-8"))
+    requirement = f"- TouchDesigner `{locked['locked_touchdesigner_version']}`"
+    for manual in MANUALS:
+        text = (ROOT / manual).read_text(encoding="utf-8")
+        requirements = text[text.index("<!-- doc-section: requirements -->") :]
+        assert requirement in requirements[: requirements.index("<!-- doc-section: install -->")]
 
 
 def test_runtime_reliability_skill_and_policy_owners_are_discoverable() -> None:

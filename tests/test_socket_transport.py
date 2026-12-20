@@ -11,6 +11,7 @@ import uvicorn
 from aiohttp import ClientSession
 
 from td_cli.daemon.transport import _cancel_and_wait, _run_cleanup_steps, create_transport_app
+from td_cli.operator_catalog import LOCKED_TOUCHDESIGNER_VERSION
 
 TOKEN = "b" * 64
 INSTANCE_ID = "8cf81688-b9a4-4c39-9f92-31c77319c761"
@@ -55,7 +56,7 @@ def registration_payload() -> dict[str, object]:
         "instance_id": INSTANCE_ID,
         "protocol_versions": [4],
         "agent_version": "0.4.0",
-        "td_build": "2025.32050",
+        "td_build": LOCKED_TOUCHDESIGNER_VERSION,
         "capabilities": ["ops.get"],
     }
 

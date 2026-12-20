@@ -11,7 +11,8 @@ Use it only in an unsaved, disposable test project. Never commit or share the ge
 
 The server uses Python's `ThreadingHTTPServer` and always binds to `127.0.0.1`. TouchDesigner
 2025.32050 predates the Web Server DAT `Local Address` parameter, so that DAT cannot meet the
-loopback-only requirement in the locked runtime.
+loopback-only requirement in the locked runtime. The bootstrap refuses any build other than
+`locked_touchdesigner_version` in `agent/manifest.json`.
 
 ## Bootstrap
 

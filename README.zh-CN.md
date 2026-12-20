@@ -6,7 +6,8 @@
 
 td-cli 是 Codex 与 TouchDesigner Instance 之间的本机验证控制工具。公开的 `td`
 接口提供类型化 Operator／Parameter 控制、有界项目观察、二进制导出、批量读取、项目元数据与
-事件／错误观察。它不开放任意 Python，也不接受远端网络控制。
+事件／错误观察。任意 Python 只能通过明确的 `python execute` Command，在 Instance 内像
+Textport 一样执行；不接受远端网络控制。
 
 冷启动进程服务与就绪、Request 等待共用 `td --timeout` 可见总期限（默认 30 秒）。`td-daemon start --timeout 30` 设置完整启动期限。启动超时代表结果未知；再次打开前先检查现有进程。
 
@@ -15,7 +16,8 @@ td-cli 是 Codex 与 TouchDesigner Instance 之间的本机验证控制工具。
 ## 系统需求
 
 - Windows x86-64
-- TouchDesigner `2025.32050`
+- TouchDesigner `2025.33550`，td-cli 唯一支持的 build（[`agent/manifest.json`](agent/manifest.json)
+  的 `locked_touchdesigner_version`）；其他 build，包括旧版，都不支持
 
 <!-- doc-section: install -->
 
@@ -110,6 +112,7 @@ uv run ruff check .
 uv run ruff format --check .
 uv run mypy src
 uv lock --check
+uv run td-agent inspect-artifact
 ```
 
 完整贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。Protocol、Daemon runtime、RequestStore、
@@ -177,18 +180,20 @@ Command 或 `commands execute` 计划的字段在提交前验证失败时，`--j
 
 ## Agent Component
 
-`agent/` 下可审查的文件是规范来源；`td-agent.tox` 是本机派生文件且不进 Git。
+`agent/` 下可审查的文件是规范来源。`td-agent.tox` 在固定版本 TouchDesigner 内由它们构建，
+连同构建写出的 `td-agent.tox.manifest.json` 提交为 `agent/artifact/td-agent.tox`；Release
+发布的就是这个文件。
 
 ```powershell
 uv run td-agent inspect-source agent
-uv run td-agent build-instructions --output path\to\td-agent.tox --source agent
-uv run td-agent inspect-artifact path\to\td-agent.tox --source agent
+uv run td-agent build-instructions
+uv run td-agent inspect-artifact
 ```
 
-Artifact inspection 需要 locked TouchDesigner build 产生的相邻
-`td-agent.tox.manifest.json`。它将 artifact 绑定至 canonical source revision、
-TouchDesigner `2025.32050` 与必要 DAT／Operator topology。实际 `.tox` 建置及 Online Instance
-验证必须在固定版本 TouchDesigner 环境完成。
+`build-instructions` 打印为当前 source revision 构建 artifact 的 Textport 命令。
+`inspect-artifact` 确认 artifact 对应该 revision、固定版本 TouchDesigner build 与必要
+DAT／Operator topology；CI 会运行它，提交的 artifact 过期时失败。详见
+[docs/release-operations.md](docs/release-operations.md)。
 
 Agent 在 `request_dispatch` callback 内检查有界 outcome 容量、登记 dispatch 并执行
 Command，只处理带着自己当前 Connection ID 的 dispatch。所有已登记的 `succeeded`、`failed`、
@@ -204,8 +209,9 @@ Command，只处理带着自己当前 Connection ID 的 dispatch。所有已登�
 ## 升级项目内嵌 Agent
 
 `td-agent upgrade-project` 是独立于 runtime Protocol 的固定离线升级入口。
-目前已验证 canonical Agent 0.3.1 / 0.4.0 → 0.5.0、TouchDesigner 2025.32050；
-相同 0.5.0 仅验证、不改文件，不代表任意历史或未来版本都受支持。
+它把 `src/td_cli/agent_upgrade.py` 记录的核可 canonical Agent（0.3.1 到 1.0.0）换成本版
+Agent。这些 Agent 锁定 TouchDesigner 2025.32050，所以接受最后由该 build 保存的项目；升级后
+的项目以固定版本打开。相同 Agent 仅验证、不改文件，不代表任意历史或未来版本都受支持。
 先保存作品并关闭**所有 TouchDesigner 进程**；命令会拒绝仍有进程的情况，
 不会自动关闭它们。使用新版 CLI 包及其可信 artifact／manifest：
 
@@ -490,6 +496,35 @@ td --json --instance <selector> chop values get /project1/noise1 --sample-offset
 与无限值以 `null` 表示，并计入 `non_finite_count`。每次最多返回 4096 个值，超过时返回
 `result_too_large`，不会截断。
 
+<!-- doc-section: python-execute -->
+
+## 在 Instance 内运行 Python
+
+`python execute` 在 TouchDesigner Instance 内运行 Python 源代码，效果如同 Textport：
+
+```powershell
+td --json --instance <selector> python execute --code "[c.name for c in op('/project1').children]"
+td --json --instance <selector> python execute --file .\inspect.py
+Get-Content .\inspect.py -Raw | td --json --instance <selector> python execute --file -
+```
+
+Agent 在 dispatch callback 内、主线程上运行源代码，上限为 32 KiB UTF-8。每次运行都从全新的
+globals 开始：`td` 模块的名称、`td` 本身、`op`、`project`、`app`，以及代表根 COMP `/` 的
+`me`；运行之间不保留任何状态。结果包含捕获的 `stdout` 与 `stderr`。最后一个语句是表达式时，
+JSON 能表示的值放在 `value`、`value_type` 为 `json`，否则放在 `value_repr`、`value_type` 为
+`repr`；没有表达式时 `value_type` 为 `none`。这些文本各自在 JSON 转义后 32 KiB 截断，并以
+`stdout_truncated`、`stderr_truncated` 或 `value_truncated` 报告。
+
+无法编译的源代码报告 `python_syntax_error`，附 `line` 与 `offset`，而且完全不运行。异常报告
+`python_exception`，附 `exception_type`、`traceback` 与异常前写出的输出。不会 rollback：
+异常前做的修改都会保留。不加 `--json` 时，`td` 先把 traceback 打印到 stderr 再打印错误码。这个
+Command 是 mutation，不会进入 `batch execute` 或 Frame Batch；超时后请查询 Request，不要
+重新提交代码。运行期间它占用 TouchDesigner 主线程；超过 Daemon 的 8 秒 execution lease 会
+被视为连接中断，Request 会等待 Instance 回来，结果可能是 `unknown`。
+
+有 typed Command 能完成工作时优先用它：它会验证输入、报告精确错误码，失败的 mutation 会
+rollback。`python execute` 留给 typed Command 做不到的事。
+
 <!-- doc-section: project-save -->
 ## 保存当前项目
 
@@ -516,11 +551,11 @@ CLI、Daemon 与项目内嵌 Agent 必须一起升级；v2/v3 双向拒绝注册
 
 ## 固定版本 Operator catalog
 
-TouchDesigner 2025.32050 catalog 涵盖七个 family 的 680 个 built-in types：478 个默认支援、165 个
-具副作用或依赖环境的 type 需要 `ops create --allow-conditional`、37 个不支援，没有未分类的固定版本
-built-in。Custom、第三方及其他 build 不在此 inventory，会被拒绝直到对应 build probe 提供证据。
-机器可读细节与失败证据位於
-[`agent/touchdesigner-2025.32050-operators.json`](agent/touchdesigner-2025.32050-operators.json)。
+固定版本 TouchDesigner build 的 catalog 为七个 family 的每个 built-in type 分类：默认支持；
+conditional，即具副作用或依赖环境、需要 `ops create --allow-conditional` 的 type；或不支持，
+直到能证明并以 typed adapter 实现其非默认创建条件。`td ops types` 可离线列出。Custom、第三方及
+其他 build 的 type 不在此 inventory，会以 unknown 拒绝。机器可读细节与失败证据位于
+[`agent/operator-catalog.json`](agent/operator-catalog.json)，固定版本改变时由 probe 重新生成。
 
 每个新 TouchDesigner build 都必须重新 probe，并依 supported／conditional／unsupported／unknown
 流程审查。创建与 rename 拒绝 collision；mutation 不得进入 `batch.execute`，batch 仅供有界、

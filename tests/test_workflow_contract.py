@@ -1,23 +1,54 @@
+import json
+import runpy
+import subprocess
 from pathlib import Path
 
 import pytest
 
+from td_cli import __version__
 from td_cli.release import is_approved_release_version
 
+CI = Path(".github/workflows/ci.yml")
 
-def test_release_workflow_gates_publication_on_main_and_remote_digests() -> None:
-    workflow = Path(".github/workflows/release.yml").read_text(encoding="utf-8")
-    assert "Release source must be the current main tip" in workflow
-    assert "Release Version must be an approved SemVer" in workflow
-    assert "is_approved_release_version" in workflow
-    assert "Remote asset digest mismatch" in workflow
-    assert "SHA256SUMS does not match remote asset" in workflow
-    assert workflow.index("Remote asset digest mismatch") < workflow.index("--draft=false")
-    assert "contents: write" in workflow
-    assert "environment: release" in workflow
-    assert 'GH_TOKEN: "${{ github.token }}"' in workflow
-    assert "create-github-app-token" not in workflow
-    assert "RELEASE_APP_" not in workflow
+
+def _job(name: str) -> str:
+    """The text of one job in ci.yml, up to the next top-level job."""
+    text = CI.read_text(encoding="utf-8")
+    start = text.index(f"\n  {name}:\n")
+    following = [
+        index
+        for index in (text.find(f"\n  {other}:\n", start + 1) for other in _jobs(text))
+        if index > start
+    ]
+    return text[start : min(following, default=len(text))]
+
+
+def _jobs(text: str) -> list[str]:
+    return [
+        line.strip().rstrip(":")
+        for line in text.splitlines()
+        if line.startswith("  ") and not line.startswith("   ") and line.rstrip().endswith(":")
+    ]
+
+
+def test_merging_to_main_is_releasing() -> None:
+    """The only workflow is CI; its release job publishes from main after ci passes."""
+    assert sorted(path.name for path in Path(".github/workflows").glob("*.yml")) == ["ci.yml"]
+    assert "workflow_dispatch" not in CI.read_text(encoding="utf-8")
+    release = _job("release")
+    assert "if: github.event_name == 'push' && github.ref == 'refs/heads/main'" in release
+    assert "needs: [ci]" in release
+    assert "contents: write" in release
+    assert "runs-on: windows-2022" in release
+    assert "uv run python scripts/publish_release.py" in release
+    assert "GH_TOKEN: ${{ github.token }}" in release
+    assert "environment:" not in release
+
+
+def test_ci_requires_a_current_committed_agent_component() -> None:
+    assert "needs: [quality-and-tests, executable-build-smoke, agent-artifact]" in _job("ci")
+    check = _job("agent-artifact")
+    assert "td-agent inspect-artifact agent/artifact/td-agent.tox --source agent" in check
 
 
 @pytest.mark.parametrize(
@@ -57,45 +88,12 @@ def test_release_version_policy_rejects_unapproved_or_noncanonical_versions(valu
     assert not is_approved_release_version(value)
 
 
-def test_release_workflow_bootstraps_tag_identity_and_handles_missing_draft() -> None:
-    workflow = Path(".github/workflows/release.yml").read_text(encoding="utf-8")
-    assert "function Get-ReleaseByTag" in workflow
-    assert "gh release list --limit 100 --json tagName" in workflow
-    assert "releases/tags/$Tag" not in workflow
-    assert "gh release view $Tag --json databaseId" in workflow
-    assert "releases/$($summary.databaseId)" in workflow
-    assert "git config user.name 'github-actions[bot]'" in workflow
-    assert (
-        "git config user.email '41898282+github-actions[bot]@users.noreply.github.com'" in workflow
-    )
-    assert "persist-credentials: true" in workflow
-    assert "gh auth setup-git" not in workflow
-    assert workflow.index("git config user.name") < workflow.index("git tag -a")
-
-
 def test_workflows_pin_actions_to_commit_shas() -> None:
     for path in Path(".github/workflows").glob("*.yml"):
         text = path.read_text(encoding="utf-8")
         for line in text.splitlines():
             if "uses:" in line:
                 assert "@" in line and len(line.rsplit("@", 1)[1].strip()) == 40
-
-
-def test_agent_staging_uses_hosted_ci_without_touchdesigner_dependency() -> None:
-    workflow = Path(".github/workflows/stage-agent-component.yml").read_text(encoding="utf-8")
-    assert "runs-on: windows-2022" in workflow
-    assert "self-hosted" not in workflow
-    assert "stage_archive_base64" in workflow
-    assert "Stage archive digest mismatch" in workflow
-    assert workflow.index("Stage archive digest mismatch") < workflow.index(
-        "Validate staged files supplied by authorized environment"
-    )
-    dispatch = Path("scripts/dispatch_agent_stage.ps1").read_text(encoding="utf-8")
-    assert "stage_archive_base64 = $payload" in dispatch
-    assert "stage_archive_sha256 = $digest" in dispatch
-    assert "ConvertTo-Json -Compress" in dispatch
-    assert "workflow run stage-agent-component.yml --ref main --json" in dispatch
-    assert '-f "stage_archive_base64=$payload"' not in dispatch
 
 
 def test_hosted_executable_smoke_runs_the_daemon_lifecycle() -> None:
@@ -105,12 +103,126 @@ def test_hosted_executable_smoke_runs_the_daemon_lifecycle() -> None:
     assert 'td-daemon.exe" stop' in workflow
 
 
-def test_staged_artifact_digest_uses_the_api_form_end_to_end() -> None:
-    stage = Path(".github/workflows/stage-agent-component.yml").read_text(encoding="utf-8")
-    assert "artifact_digest=sha256:$env:ARTIFACT_DIGEST" in stage
-    release = Path(".github/workflows/release.yml").read_text(encoding="utf-8")
-    assert "if ($expected -match '^[0-9a-f]{64}$') { $expected = \"sha256:$expected\" }" in release
-    assert "$meta.digest -ne $expected" in release
-    assert release.index("Artifact digest must be sha256:<64 hex>") < release.index(
-        "Staged artifact identity mismatch or expiry"
+PUBLISH = runpy.run_path("scripts/publish_release.py")
+CHANGELOG = """# Changelog
+
+## [Unreleased]
+
+## [9.9.9]
+
+Later.
+
+## [1.1.0] - 2026-12-20
+
+### Added
+
+- Python.
+
+## [1.0.0] - 2026-10-25
+
+Older.
+
+[1.1.0]: https://github.com/tedliou/td-cli/compare/v1.0.0...v1.1.0
+"""
+
+
+def test_release_notes_are_the_version_section_of_the_changelog() -> None:
+    assert PUBLISH["changelog_section"](CHANGELOG, "1.1.0") == "### Added\n\n- Python."
+    assert PUBLISH["changelog_section"](CHANGELOG, "1.0.0") == "Older."
+    assert PUBLISH["changelog_section"](CHANGELOG, "1.2.0") == ""
+
+
+def test_the_project_changelog_describes_the_current_version() -> None:
+    changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
+    assert PUBLISH["changelog_section"](changelog, __version__)
+
+
+def test_release_command_creates_the_tag_on_the_commit_with_every_asset() -> None:
+    command = PUBLISH["release_command"](
+        "v1.1.0", "abc", Path("notes.md"), [Path("a.zip"), Path("install.ps1")], prerelease=False
     )
+    assert command == [
+        "gh", "release", "create", "v1.1.0", "--target", "abc", "--title", "v1.1.0",
+        "--notes-file", "notes.md", "a.zip", "install.ps1",
+    ]  # fmt: skip
+    prerelease = PUBLISH["release_command"]("v1.2.0-rc.1", "abc", Path("n"), [], prerelease=True)
+    assert prerelease[-2:] == ["--prerelease", "--latest=false"]
+
+
+class FakeRuns:
+    """Stands in for gh, git and the build; records every command."""
+
+    def __init__(self, *, tags: list[str]) -> None:
+        self.tags = tags
+        self.commands: list[list[str]] = []
+
+    def __call__(self, command, **kwargs):
+        assert kwargs.get("timeout"), command
+        self.commands.append(list(command))
+        stdout = ""
+        if command[:2] == ["gh", "api"] and "matching-refs" in command[-1]:
+            stdout = json.dumps([{"ref": f"refs/tags/{tag}"} for tag in self.tags])
+        elif command[:2] == ["gh", "api"] and command[-1].endswith("/releases"):
+            stdout = json.dumps([[{"id": 7, "draft": True, "tag_name": f"v{__version__}"}]])
+        elif command[0] == "git":
+            stdout = "1700000000\n"
+        elif command[1:2] == ["scripts/build_release.py"]:
+            output = Path(command[command.index("--output") + 1])
+            output.mkdir()
+            for name in ("SHA256SUMS", "install.ps1", f"td-v{__version__}-windows-x86_64.zip"):
+                (output / name).write_text(name)
+        elif command[:3] == ["gh", "release", "create"]:
+            notes = Path(command[command.index("--notes-file") + 1]).read_text(encoding="utf-8")
+            self.notes = notes
+        return subprocess.CompletedProcess(command, 0, stdout, "")
+
+
+@pytest.fixture
+def release_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GITHUB_REPOSITORY", "owner/repo")
+    monkeypatch.setenv("GITHUB_SHA", "f" * 40)
+    (tmp_path / "CHANGELOG.md").write_text(
+        f"## [{__version__}] - 2026-12-20\n\n- Notes.\n", encoding="utf-8"
+    )
+
+    def run(*, tags: list[str]) -> FakeRuns:
+        fake = FakeRuns(tags=tags)
+        main = PUBLISH["main"]
+        monkeypatch.setitem(main.__globals__, "subprocess", _Subprocess(fake))
+        main()
+        return fake
+
+    return run
+
+
+class _Subprocess:
+    def __init__(self, run) -> None:
+        self.run = run
+        self.CompletedProcess = subprocess.CompletedProcess
+
+
+def test_an_existing_tag_releases_nothing(release_run) -> None:
+    fake = release_run(tags=[f"v{__version__}", f"v{__version__}-rc.1"])
+    assert len(fake.commands) == 1
+
+
+def test_a_new_version_is_built_once_and_published_with_its_notes(release_run) -> None:
+    fake = release_run(tags=[f"v{__version__}-rc.1"])
+    builds = [command for command in fake.commands if "scripts/build_release.py" in command]
+    assert len(builds) == 1
+    assert builds[0][builds[0].index("--source-commit") + 1] == "f" * 40
+    deletes = [command for command in fake.commands if "DELETE" in command]
+    assert deletes == [["gh", "api", "-X", "DELETE", "repos/owner/repo/releases/7"]]
+    create = fake.commands[-1]
+    assert create[:8] == [
+        "gh", "release", "create", f"v{__version__}", "--target", "f" * 40, "--title",
+        f"v{__version__}",
+    ]  # fmt: skip
+    assert [Path(name).name for name in create[10:]] == [
+        "SHA256SUMS",
+        "install.ps1",
+        f"td-v{__version__}-windows-x86_64.zip",
+    ]
+    assert fake.notes == "- Notes.\n"
+    assert fake.commands.index(builds[0]) < fake.commands.index(deletes[0])

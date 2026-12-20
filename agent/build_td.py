@@ -1,19 +1,19 @@
-"""Build `td-agent.tox` inside TouchDesigner 2025.32050 from canonical text."""
+"""Build `td-agent.tox` inside the locked TouchDesigner build from canonical text.
+
+The locked build is `locked_touchdesigner_version` in `manifest.json`, the single source of truth.
+"""
 
 import builtins
 import hashlib
 import json
 from pathlib import Path
 
-LOCKED_TOUCHDESIGNER_VERSION = "2025.32050"
 
-
-def locked_touchdesigner_version(application):
+def locked_touchdesigner_version(application, locked_version):
     touchdesigner_version = str(application.build)
-    if touchdesigner_version != LOCKED_TOUCHDESIGNER_VERSION:
+    if touchdesigner_version != locked_version:
         raise RuntimeError(
-            f"locked TouchDesigner {LOCKED_TOUCHDESIGNER_VERSION} required; "
-            f"got {touchdesigner_version}"
+            f"locked TouchDesigner {locked_version} required; got {touchdesigner_version}"
         )
     return touchdesigner_version
 
@@ -33,9 +33,13 @@ def configure_agent_runtime(agent, extension_dat, heartbeat_dat, socket_dat, aut
 
 
 def build(source_dir, output_path, source_revision):
-    touchdesigner_version = locked_touchdesigner_version(app)  # type: ignore[name-defined]
     source = Path(source_dir)
     output = Path(output_path)
+    manifest = json.loads((source / "manifest.json").read_text(encoding="utf-8"))
+    touchdesigner_version = locked_touchdesigner_version(
+        app,  # type: ignore[name-defined]
+        manifest["locked_touchdesigner_version"],
+    )
     project = op("/project1")  # type: ignore[name-defined]
     existing = project.op("td_agent")
     if existing:
@@ -48,9 +52,7 @@ def build(source_dir, output_path, source_revision):
     manifest_dat = agent.create(textDAT, "agent_manifest")  # type: ignore[name-defined]
     manifest_dat.text = (source / "manifest.json").read_text(encoding="utf-8")
     catalog_dat = agent.create(textDAT, "operator_catalog")  # type: ignore[name-defined]
-    catalog_dat.text = (source / "touchdesigner-2025.32050-operators.json").read_text(
-        encoding="utf-8"
-    )
+    catalog_dat.text = (source / "operator-catalog.json").read_text(encoding="utf-8")
     extension_dat = agent.create(textDAT, "agent_extension")  # type: ignore[name-defined]
     extension_dat.text = (source / "extension.py").read_text(encoding="utf-8")
     callbacks_dat = agent.create(textDAT, "socket_callbacks")  # type: ignore[name-defined]
@@ -89,6 +91,7 @@ def build(source_dir, output_path, source_revision):
         configure_agent_runtime(agent, extension_dat, heartbeat_dat, socket_dat, auth)
         socket_dat.par.active = False
         auth.clear()
+        output.parent.mkdir(parents=True, exist_ok=True)
         agent.save(str(output))
     finally:
         del builtins._td_cli_building_artifact

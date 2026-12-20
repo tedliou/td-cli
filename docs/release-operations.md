@@ -1,99 +1,69 @@
 # Release operations
 
-The four **Release Artifacts** are built from the version in `pyproject.toml` on
-Windows 2022 / Python 3.11 with the locked `uv.lock` and explicit PyInstaller
-specs for `td-daemon` and `td-agent`. `td` is the native Rust client: `cargo build
---release --locked` with the toolchain pinned in `native/td/rust-toolchain.toml`,
-and its ZIP holds only `td.exe` and the license documents. The localhost
-diagnostic bridge is development-only and is not included.
+Merging is releasing, as in whetstone's
+[repo setup](https://github.com/tedliou/whetstone/blob/main/docs/repo-setup.md). A release pull
+request bumps the version and adds its `CHANGELOG.md` section. Once it is merged and `ci` passes on
+`main`, the `release` job in `.github/workflows/ci.yml` publishes tag `vX.Y.Z` and its GitHub
+Release. A merge that does not change the version releases nothing.
 
-## Agent Component staging
+## The Agent Component is built on the owner's machine
 
-1. On the local Windows 11 development machine with TouchDesigner 2025.32050,
-   build and validate `td-agent.tox` against the exact source commit. The local
-   machine is not an Actions runner.
-2. Save the machine-readable validation result with `"validated": true`, then
-   run `scripts/prepare_agent_stage.py`. Keep its three output files outside the
-   Actions checkout.
-3. ZIP the three prepared files, record the ZIP SHA-256, and Base64-encode the
-   ZIP. Dispatch **Stage Agent Component** with the exact source commit, Release
-   Version, Base64 payload, and ZIP digest. The GitHub-hosted Windows runner
-   decodes and validates the stage without launching or depending on
-   TouchDesigner. `scripts/dispatch_agent_stage.ps1` performs the archive,
-   digest, encoding, dispatch, and temporary-file cleanup without placing the
-   payload in the repository.
-4. Record the run ID, artifact ID, artifact digest, head SHA, version, and expiry
-   from the job summary. The digest is recorded in the Actions API form
-   `sha256:<hex>`, which **Publish Release** expects; a bare 64-hex digest is
-   also accepted. Restaging always creates a new artifact ID.
+`td-agent.tox` needs TouchDesigner, so it is built in the locked build
+(`locked_touchdesigner_version` in `agent/manifest.json`) on the owner's Windows machine and
+committed as `agent/artifact/td-agent.tox` with the `td-agent.tox.manifest.json` that
+`agent/build_td.py` writes beside it. The CI job `agent-artifact` runs
+`td-agent inspect-artifact` and fails when the committed artifact is stale: its manifest's
+`source_revision` differs from the current Agent sources (any change to `agent/manifest.json` or a
+file in its `required_files`, including the version bump), its `touchdesigner_version` is not the
+locked build, or its `artifact_sha256` does not match the committed bytes.
 
-Remove the local stage directory and encoded payload after the immutable Actions
-artifact identity is recorded. TouchDesigner validation remains local
-development evidence; hosted CI verifies only source, evidence, checksum,
-version, and packaging contracts that do not require TouchDesigner.
+After changing the Agent sources, rebuild in TouchDesigner. `td-agent build-instructions` prints
+the Textport command for the current source revision:
 
-## Repository policy gate
+```powershell
+uv run td-agent build-instructions
+uv run td-agent inspect-artifact
+```
 
-Before publication, an administrator must configure:
+Commit both files. Verify the Agent in TouchDesigner as the change needs, and record that in the
+pull request.
 
-- A `develop` and `main` branch ruleset that blocks deletion and force push,
-  requires every change to land through a pull request with resolved
-  conversations, and requires the `quality-and-tests` and
-  `executable-build-smoke` CI checks. The single maintainer authors every pull
-  request and GitHub does not accept self-approval, so the required approval
-  count is zero; the maintainer's merge is the review.
-- A `main` ruleset that additionally requires the `promotion-policy` check, so
-  `main` only accepts pull requests from this repository's `develop`. The job
-  runs only for pull requests into `main`, which is why it cannot be required on
-  `develop`.
-- A `v*` tag ruleset that blocks updates and deletion of published version
-  tags. Initial creation remains available to the manually approved Release
-  workflow, which uses its repository-scoped short-lived `GITHUB_TOKEN`.
-- A protected `release` environment with human approval, deployable only from
-  `main`. The workflow receives `contents: write` only for its publish job and
-  needs no long-lived Release credential or additional GitHub App.
-- Immutable Releases in repository settings.
+## Changing the locked TouchDesigner build
 
-No ruleset has bypass actors. An emergency change requires an administrator to
-edit the ruleset and record the reason, then restore it.
+1. Set `locked_touchdesigner_version` in `agent/manifest.json` and the requirement line of the three
+   READMEs.
+2. In a disposable project of the new build, regenerate the catalog with
+   `agent/probe_operator_catalog.py` (its docstring has the Textport line), and copy
+   `agent/operator-catalog.json` to `src/td_cli/data/operator-catalog.json`.
+3. Extend `td-agent upgrade-project` (`src/td_cli/agent_upgrade.py`) with the previous release's
+   Agent, then rebuild and commit `td-agent.tox`.
 
-Required checks are limited to checks a workflow actually reports; a required
-check that nothing reports would block every pull request. TouchDesigner
-validation is therefore not a status check: it runs on the local development
-machine and is recorded as `docs/*-acceptance.md` with `docs/evidence/`. The
-packaging and staging evidence is enforced at publication, where
-**Publish Release** validates the staged artifact ID, digest, version, and
-exact `main` commit.
+## What the release job does
 
-The current configuration can be audited with `gh api repos/tedliou/td-cli/rulesets`,
-`gh api repos/tedliou/td-cli/environments`, and
-`gh api repos/tedliou/td-cli/immutable-releases`.
-The environment approval, exact-main validation, immutable staged artifact,
-draft-first upload, and remote digest checks remain mandatory publication gates.
+`scripts/publish_release.py` reads the version from `td_cli.__version__` (kept equal to
+`pyproject.toml`). When tag `vX.Y.Z` exists it stops. Otherwise it builds every Release Artifact
+once with `scripts/build_release.py` from the committed `td-agent.tox`, on Windows 2022 with
+Python 3.11, the locked `uv.lock`, the PyInstaller specs and the Rust toolchain pinned in
+`native/td/rust-toolchain.toml`. Then one `gh release create vX.Y.Z --target <commit>` creates the
+tag and the Release with the CHANGELOG section as notes and these assets:
 
-## Publish and recover
+- `td-vX.Y.Z-windows-x86_64.zip`, `td-daemon-vX.Y.Z-windows-x86_64.zip`,
+  `td-agent-cli-vX.Y.Z-windows-x86_64.zip`
+- `td-agent-component-vX.Y.Z-td<build>.zip` with `td-agent.tox` and `manifest.json`
+- `SHA256SUMS`, `install.ps1`, `uninstall.ps1`
 
-Dispatch **Publish Release** from `main` with the exact main commit, staged
-artifact ID, and staged artifact digest. The workflow validates identity and
-expiry, builds all executables, packages the four ZIPs, creates an annotated tag
-with the environment-approved short-lived `GITHUB_TOKEN`, and uploads to a draft.
-A rerun skips matching assets and replaces mismatches only while draft.
-Publication is a one-way immutable step; correct published mistakes with a new
-SemVer.
+`gh` uploads the assets to a draft and publishes it after all of them are up, which works with
+the repository's immutable Releases. A rerun deletes a draft an interrupted run left for the tag.
+A version with a hyphen is a prerelease. Published Releases and tags never change: fix a mistake
+with a new version.
 
-Stable install/upgrade:
+Install or upgrade, and uninstall:
 
 ```powershell
 irm https://github.com/tedliou/td-cli/releases/latest/download/install.ps1 | iex
-```
-
-Stable uninstall:
-
-```powershell
 irm https://github.com/tedliou/td-cli/releases/latest/download/uninstall.ps1 | iex
 ```
 
-For inspection-first use, download the script and `SHA256SUMS`, compare its
-published digest, inspect it, then execute it. The executables remain unsigned;
-checksum verification does not bypass PowerShell, SmartScreen, or
-Defender policy.
+For inspection-first use, download the script and `SHA256SUMS`, compare the digest, inspect it,
+then run it. The executables are unsigned; checksum verification does not bypass PowerShell,
+SmartScreen, or Defender policy.

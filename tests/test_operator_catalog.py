@@ -5,7 +5,11 @@ from pathlib import Path
 
 import pytest
 
-from td_cli.operator_catalog import OPERATOR_CATALOG, OperatorCatalogError
+from td_cli.operator_catalog import (
+    LOCKED_TOUCHDESIGNER_VERSION,
+    OPERATOR_CATALOG,
+    OperatorCatalogError,
+)
 from td_cli.protocol import Command
 
 
@@ -18,13 +22,15 @@ def _agent_catalog_types():
 
 
 def test_locked_operator_catalog_is_complete_and_matches_agent_source() -> None:
-    source = Path("agent/touchdesigner-2025.32050-operators.json").read_bytes()
-    packaged = Path("src/td_cli/data/touchdesigner-2025.32050-operators.json").read_bytes()
+    source = Path("agent/operator-catalog.json").read_bytes()
+    packaged = Path("src/td_cli/data/operator-catalog.json").read_bytes()
     assert hashlib.sha256(packaged).digest() == hashlib.sha256(source).digest()
 
     manifest = json.loads(packaged)
-    assert len(OPERATOR_CATALOG.names) == 680
-    assert OPERATOR_CATALOG.touchdesigner_build == "2025.32050"
+    assert len(OPERATOR_CATALOG.names) > 600
+    locked = json.loads(Path("agent/manifest.json").read_text(encoding="utf-8"))
+    assert OPERATOR_CATALOG.touchdesigner_build == locked["locked_touchdesigner_version"]
+    assert LOCKED_TOUCHDESIGNER_VERSION == locked["locked_touchdesigner_version"]
     assert {entry["family"] for entry in manifest["operators"]} == {
         "COMP",
         "TOP",
@@ -63,7 +69,7 @@ def test_operator_catalog_enforces_supported_conditional_and_unsupported_statuse
 def test_host_and_embedded_agent_catalogs_have_identical_policy(
     op_type: str, allow_conditional: bool, expected: str
 ) -> None:
-    manifest = json.loads(Path("agent/touchdesigner-2025.32050-operators.json").read_text())
+    manifest = json.loads(Path("agent/operator-catalog.json").read_text())
     agent_catalog_type, agent_error_type = _agent_catalog_types()
     agent_catalog = agent_catalog_type(manifest)
 

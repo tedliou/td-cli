@@ -12,6 +12,7 @@ mod ops;
 mod options;
 mod parameters;
 mod project;
+mod script;
 
 use options::{Builder, Options};
 
@@ -89,6 +90,7 @@ fn submission(group: &str, rest: &[&str]) -> Option<(&'static str, Builder)> {
         "ops" => ops::command(rest),
         "parameters" => parameters::command(rest),
         "dat" | "chop" => dat::command(group, rest),
+        "python" => script::command(rest),
         _ => project::command(group, rest),
     }
 }

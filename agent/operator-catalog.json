@@ -95,7 +95,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 14,
+      "builtin_parameters": 33,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -105,6 +105,20 @@
       "op_type": "alembicinPOP",
       "outputs": 1,
       "side_effect_class": "loader",
+      "status": "conditional",
+      "supported_on_os": true
+    },
+    {
+      "builtin_parameters": 32,
+      "create_verified": true,
+      "custom_parameters": 0,
+      "experimental": false,
+      "family": "POP",
+      "inputs": 1,
+      "notes": [],
+      "op_type": "alembicoutPOP",
+      "outputs": 1,
+      "side_effect_class": "file",
       "status": "conditional",
       "supported_on_os": true
     },
@@ -151,7 +165,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 25,
+      "builtin_parameters": 26,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -438,7 +452,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.audioenvelopeCHOP'>, 'probe_0030') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.audioenvelopeCHOP'>, 'probe_0031') Type:<class 'tuple'>."
       ],
       "op_type": "audioenvelopeCHOP",
       "outputs": null,
@@ -496,7 +510,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.audiomixCHOP'>, 'probe_0034') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.audiomixCHOP'>, 'probe_0035') Type:<class 'tuple'>."
       ],
       "op_type": "audiomixCHOP",
       "outputs": null,
@@ -568,7 +582,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.audiopitchshiftCHOP'>, 'probe_0039') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.audiopitchshiftCHOP'>, 'probe_0040') Type:<class 'tuple'>."
       ],
       "op_type": "audiopitchshiftCHOP",
       "outputs": null,
@@ -605,7 +619,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 15,
+      "builtin_parameters": 16,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -682,7 +696,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.bandeqCHOP'>, 'probe_0047') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.bandeqCHOP'>, 'probe_0048') Type:<class 'tuple'>."
       ],
       "op_type": "bandeqCHOP",
       "outputs": null,
@@ -1013,7 +1027,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 16,
+      "builtin_parameters": 17,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -1384,7 +1398,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.clipblender67CHOP'>, 'probe_0097') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.clipblender67CHOP'>, 'probe_0098') Type:<class 'tuple'>."
       ],
       "op_type": "clipblender67CHOP",
       "outputs": null,
@@ -1414,7 +1428,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.clipblenderosCHOP'>, 'probe_0099') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.clipblenderosCHOP'>, 'probe_0100') Type:<class 'tuple'>."
       ],
       "op_type": "clipblenderosCHOP",
       "outputs": null,
@@ -1423,7 +1437,7 @@
       "supported_on_os": null
     },
     {
-      "builtin_parameters": 38,
+      "builtin_parameters": 39,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -1431,6 +1445,20 @@
       "inputs": 2,
       "notes": [],
       "op_type": "clockCHOP",
+      "outputs": 1,
+      "side_effect_class": "pure",
+      "status": "supported",
+      "supported_on_os": true
+    },
+    {
+      "builtin_parameters": 35,
+      "create_verified": true,
+      "custom_parameters": 0,
+      "experimental": false,
+      "family": "POP",
+      "inputs": 1,
+      "notes": [],
+      "op_type": "colormixPOP",
       "outputs": 1,
       "side_effect_class": "pure",
       "status": "supported",
@@ -1507,7 +1535,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 25,
+      "builtin_parameters": 27,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -1619,7 +1647,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 59,
+      "builtin_parameters": 60,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -1899,7 +1927,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 16,
+      "builtin_parameters": 51,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -1941,6 +1969,20 @@
       "supported_on_os": true
     },
     {
+      "builtin_parameters": 10,
+      "create_verified": true,
+      "custom_parameters": 0,
+      "experimental": false,
+      "family": "POP",
+      "inputs": 1,
+      "notes": [],
+      "op_type": "delaunayPOP",
+      "outputs": 1,
+      "side_effect_class": "pure",
+      "status": "supported",
+      "supported_on_os": true
+    },
+    {
       "builtin_parameters": 13,
       "create_verified": true,
       "custom_parameters": 0,
@@ -1969,12 +2011,12 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 47,
+      "builtin_parameters": 51,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
       "family": "POP",
-      "inputs": 1,
+      "inputs": 2,
       "notes": [],
       "op_type": "deletePOP",
       "outputs": 1,
@@ -2123,7 +2165,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 30,
+      "builtin_parameters": 31,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -2193,7 +2235,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 30,
+      "builtin_parameters": 32,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -2242,7 +2284,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.engineoutCHOP'>, 'probe_0158') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.engineoutCHOP'>, 'probe_0161') Type:<class 'tuple'>."
       ],
       "op_type": "engineoutCHOP",
       "outputs": null,
@@ -2258,7 +2300,7 @@
       "family": "DAT",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.engineoutDAT'>, 'probe_0159') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.engineoutDAT'>, 'probe_0162') Type:<class 'tuple'>."
       ],
       "op_type": "engineoutDAT",
       "outputs": null,
@@ -2274,7 +2316,7 @@
       "family": "POP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.engineoutPOP'>, 'probe_0160') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.engineoutPOP'>, 'probe_0163') Type:<class 'tuple'>."
       ],
       "op_type": "engineoutPOP",
       "outputs": null,
@@ -2290,7 +2332,7 @@
       "family": "TOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.engineoutTOP'>, 'probe_0161') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.engineoutTOP'>, 'probe_0164') Type:<class 'tuple'>."
       ],
       "op_type": "engineoutTOP",
       "outputs": null,
@@ -2348,7 +2390,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.etherdreamCHOP'>, 'probe_0165') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.etherdreamCHOP'>, 'probe_0168') Type:<class 'tuple'>."
       ],
       "op_type": "etherdreamCHOP",
       "outputs": null,
@@ -2455,7 +2497,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 14,
+      "builtin_parameters": 19,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -2483,7 +2525,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 19,
+      "builtin_parameters": 20,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -2679,7 +2721,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 12,
+      "builtin_parameters": 14,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -2791,7 +2833,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 33,
+      "builtin_parameters": 35,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -2840,7 +2882,7 @@
       "family": "SOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.fontSOP'>, 'probe_0200') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.fontSOP'>, 'probe_0203') Type:<class 'tuple'>."
       ],
       "op_type": "fontSOP",
       "outputs": null,
@@ -3059,7 +3101,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 139,
+      "builtin_parameters": 143,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -3115,6 +3157,34 @@
       "supported_on_os": true
     },
     {
+      "builtin_parameters": 187,
+      "create_verified": true,
+      "custom_parameters": 0,
+      "experimental": false,
+      "family": "COMP",
+      "inputs": 0,
+      "notes": [],
+      "op_type": "gltfinCOMP",
+      "outputs": 2,
+      "side_effect_class": "loader",
+      "status": "conditional",
+      "supported_on_os": true
+    },
+    {
+      "builtin_parameters": 168,
+      "create_verified": true,
+      "custom_parameters": 0,
+      "experimental": false,
+      "family": "COMP",
+      "inputs": 0,
+      "notes": [],
+      "op_type": "gltfoutCOMP",
+      "outputs": 0,
+      "side_effect_class": "file",
+      "status": "conditional",
+      "supported_on_os": true
+    },
+    {
       "builtin_parameters": null,
       "create_verified": false,
       "custom_parameters": null,
@@ -3122,7 +3192,7 @@
       "family": "COMP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.graphCOMP'>, 'probe_0220') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.graphCOMP'>, 'probe_0225') Type:<class 'tuple'>."
       ],
       "op_type": "graphCOMP",
       "outputs": null,
@@ -3159,12 +3229,12 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 53,
+      "builtin_parameters": 57,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
       "family": "POP",
-      "inputs": 1,
+      "inputs": 2,
       "notes": [],
       "op_type": "groupPOP",
       "outputs": 1,
@@ -3222,7 +3292,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.heliosdacCHOP'>, 'probe_0227') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.heliosdacCHOP'>, 'probe_0232') Type:<class 'tuple'>."
       ],
       "op_type": "heliosdacCHOP",
       "outputs": null,
@@ -3476,7 +3546,7 @@
       "family": "DAT",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.indicesDAT'>, 'probe_0245') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.indicesDAT'>, 'probe_0250') Type:<class 'tuple'>."
       ],
       "op_type": "indicesDAT",
       "outputs": null,
@@ -3877,7 +3947,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 45,
+      "builtin_parameters": 49,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -3926,7 +3996,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.legacyoscillatorCHOP'>, 'probe_0277') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.legacyoscillatorCHOP'>, 'probe_0282') Type:<class 'tuple'>."
       ],
       "op_type": "legacyoscillatorCHOP",
       "outputs": null,
@@ -4061,7 +4131,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 124,
+      "builtin_parameters": 123,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -4131,7 +4201,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 48,
+      "builtin_parameters": 60,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -4145,7 +4215,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 18,
+      "builtin_parameters": 19,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -4453,7 +4523,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 66,
+      "builtin_parameters": 69,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -4467,7 +4537,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 35,
+      "builtin_parameters": 36,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -4593,7 +4663,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 66,
+      "builtin_parameters": 68,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -4607,7 +4677,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 22,
+      "builtin_parameters": 23,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -4775,7 +4845,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 66,
+      "builtin_parameters": 74,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -4929,7 +4999,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 24,
+      "builtin_parameters": 26,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -4950,7 +5020,7 @@
       "family": "COMP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.networkCOMP'>, 'probe_0350') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.networkCOMP'>, 'probe_0355') Type:<class 'tuple'>."
       ],
       "op_type": "networkCOMP",
       "outputs": null,
@@ -5057,7 +5127,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 28,
+      "builtin_parameters": 34,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -5068,6 +5138,34 @@
       "outputs": 1,
       "side_effect_class": "pure",
       "status": "supported",
+      "supported_on_os": true
+    },
+    {
+      "builtin_parameters": 21,
+      "create_verified": true,
+      "custom_parameters": 0,
+      "experimental": false,
+      "family": "CHOP",
+      "inputs": 0,
+      "notes": [],
+      "op_type": "nuitrackCHOP",
+      "outputs": 1,
+      "side_effect_class": "device",
+      "status": "conditional",
+      "supported_on_os": true
+    },
+    {
+      "builtin_parameters": 24,
+      "create_verified": true,
+      "custom_parameters": 0,
+      "experimental": false,
+      "family": "TOP",
+      "inputs": 0,
+      "notes": [],
+      "op_type": "nuitrackTOP",
+      "outputs": 1,
+      "side_effect_class": "device",
+      "status": "conditional",
       "supported_on_os": true
     },
     {
@@ -5491,7 +5589,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 65,
+      "builtin_parameters": 66,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -5561,7 +5659,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 29,
+      "builtin_parameters": 31,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -5932,7 +6030,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.parametriceqCHOP'>, 'probe_0420') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.parametriceqCHOP'>, 'probe_0427') Type:<class 'tuple'>."
       ],
       "op_type": "parametriceqCHOP",
       "outputs": null,
@@ -5955,7 +6053,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 51,
+      "builtin_parameters": 53,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -5990,7 +6088,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.passfilterCHOP'>, 'probe_0424') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.passfilterCHOP'>, 'probe_0431') Type:<class 'tuple'>."
       ],
       "op_type": "passfilterCHOP",
       "outputs": null,
@@ -6013,7 +6111,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 62,
+      "builtin_parameters": 65,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -6069,7 +6167,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 12,
+      "builtin_parameters": 13,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -6083,7 +6181,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 26,
+      "builtin_parameters": 27,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -6104,7 +6202,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.phonemeCHOP'>, 'probe_0432') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.phonemeCHOP'>, 'probe_0439') Type:<class 'tuple'>."
       ],
       "op_type": "phonemeCHOP",
       "outputs": null,
@@ -6176,7 +6274,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.pitchCHOP'>, 'probe_0437') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.pitchCHOP'>, 'probe_0444') Type:<class 'tuple'>."
       ],
       "op_type": "pitchCHOP",
       "outputs": null,
@@ -6206,7 +6304,7 @@
       "family": "MAT",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.pointMAT'>, 'probe_0439') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.pointMAT'>, 'probe_0446') Type:<class 'tuple'>."
       ],
       "op_type": "pointMAT",
       "outputs": null,
@@ -6243,7 +6341,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 37,
+      "builtin_parameters": 50,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -6327,12 +6425,12 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 17,
+      "builtin_parameters": 27,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
       "family": "POP",
-      "inputs": 0,
+      "inputs": 1,
       "notes": [],
       "op_type": "polygonizePOP",
       "outputs": 1,
@@ -6411,7 +6509,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 26,
+      "builtin_parameters": 25,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -6425,7 +6523,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 21,
+      "builtin_parameters": 23,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -6712,7 +6810,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.realsenseCHOP'>, 'probe_0475') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.realsenseCHOP'>, 'probe_0482') Type:<class 'tuple'>."
       ],
       "op_type": "realsenseCHOP",
       "outputs": null,
@@ -6861,7 +6959,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 49,
+      "builtin_parameters": 48,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -6875,7 +6973,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 39,
+      "builtin_parameters": 38,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -6917,7 +7015,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 18,
+      "builtin_parameters": 21,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -6945,7 +7043,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 20,
+      "builtin_parameters": 19,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -7162,7 +7260,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.scanCHOP'>, 'probe_0507') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.scanCHOP'>, 'probe_0514') Type:<class 'tuple'>."
       ],
       "op_type": "scanCHOP",
       "outputs": null,
@@ -7221,6 +7319,20 @@
       "inputs": 1,
       "notes": [],
       "op_type": "scriptDAT",
+      "outputs": 1,
+      "side_effect_class": "script",
+      "status": "conditional",
+      "supported_on_os": true
+    },
+    {
+      "builtin_parameters": 9,
+      "create_verified": true,
+      "custom_parameters": 0,
+      "experimental": false,
+      "family": "POP",
+      "inputs": 1,
+      "notes": [],
+      "op_type": "scriptPOP",
       "outputs": 1,
       "side_effect_class": "script",
       "status": "conditional",
@@ -7444,7 +7556,7 @@
       "family": "SOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.shaderSOP'>, 'probe_0527') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.shaderSOP'>, 'probe_0535') Type:<class 'tuple'>."
       ],
       "op_type": "shaderSOP",
       "outputs": null,
@@ -7488,7 +7600,7 @@
       "family": "MAT",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.sharedmeminMAT'>, 'probe_0530') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.sharedmeminMAT'>, 'probe_0538') Type:<class 'tuple'>."
       ],
       "op_type": "sharedmeminMAT",
       "outputs": null,
@@ -7546,7 +7658,7 @@
       "family": "MAT",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.sharedmemoutMAT'>, 'probe_0534') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.sharedmemoutMAT'>, 'probe_0542') Type:<class 'tuple'>."
       ],
       "op_type": "sharedmemoutMAT",
       "outputs": null,
@@ -7611,7 +7723,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 10,
+      "builtin_parameters": 11,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -7779,7 +7891,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 34,
+      "builtin_parameters": 36,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -7814,7 +7926,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.spectrumCHOP'>, 'probe_0553') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.spectrumCHOP'>, 'probe_0561') Type:<class 'tuple'>."
       ],
       "op_type": "spectrumCHOP",
       "outputs": null,
@@ -7851,7 +7963,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 42,
+      "builtin_parameters": 43,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -7977,7 +8089,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 29,
+      "builtin_parameters": 31,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -7991,7 +8103,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 34,
+      "builtin_parameters": 38,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -8005,7 +8117,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 48,
+      "builtin_parameters": 51,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -8208,7 +8320,7 @@
       "family": "TOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.svgTOP'>, 'probe_0581') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.svgTOP'>, 'probe_0589') Type:<class 'tuple'>."
       ],
       "op_type": "svgTOP",
       "outputs": null,
@@ -8427,7 +8539,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 216,
+      "builtin_parameters": 217,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -8449,6 +8561,20 @@
       "inputs": 1,
       "notes": [],
       "op_type": "textDAT",
+      "outputs": 1,
+      "side_effect_class": "pure",
+      "status": "supported",
+      "supported_on_os": true
+    },
+    {
+      "builtin_parameters": 50,
+      "create_verified": true,
+      "custom_parameters": 0,
+      "experimental": false,
+      "family": "POP",
+      "inputs": 0,
+      "notes": [],
+      "op_type": "textPOP",
       "outputs": 1,
       "side_effect_class": "pure",
       "status": "supported",
@@ -8511,7 +8637,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 51,
+      "builtin_parameters": 54,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -8575,6 +8701,20 @@
       "inputs": 1,
       "notes": [],
       "op_type": "timecodeCHOP",
+      "outputs": 1,
+      "side_effect_class": "pure",
+      "status": "supported",
+      "supported_on_os": true
+    },
+    {
+      "builtin_parameters": 52,
+      "create_verified": true,
+      "custom_parameters": 0,
+      "experimental": false,
+      "family": "POP",
+      "inputs": 1,
+      "notes": [],
+      "op_type": "timefilterPOP",
       "outputs": 1,
       "side_effect_class": "pure",
       "status": "supported",
@@ -8756,7 +8896,7 @@
       "family": "MAT",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.touchinMAT'>, 'probe_0620') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.touchinMAT'>, 'probe_0630') Type:<class 'tuple'>."
       ],
       "op_type": "touchinMAT",
       "outputs": null,
@@ -8814,7 +8954,7 @@
       "family": "MAT",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.touchoutMAT'>, 'probe_0624') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.touchoutMAT'>, 'probe_0634') Type:<class 'tuple'>."
       ],
       "op_type": "touchoutMAT",
       "outputs": null,
@@ -8823,7 +8963,7 @@
       "supported_on_os": null
     },
     {
-      "builtin_parameters": 21,
+      "builtin_parameters": 22,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -8834,6 +8974,20 @@
       "outputs": 1,
       "side_effect_class": "network",
       "status": "conditional",
+      "supported_on_os": true
+    },
+    {
+      "builtin_parameters": 33,
+      "create_verified": true,
+      "custom_parameters": 0,
+      "experimental": false,
+      "family": "POP",
+      "inputs": 1,
+      "notes": [],
+      "op_type": "tracePOP",
+      "outputs": 1,
+      "side_effect_class": "pure",
+      "status": "supported",
       "supported_on_os": true
     },
     {
@@ -8865,7 +9019,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 37,
+      "builtin_parameters": 38,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -8971,6 +9125,20 @@
       "inputs": 1,
       "notes": [],
       "op_type": "transposeDAT",
+      "outputs": 1,
+      "side_effect_class": "pure",
+      "status": "supported",
+      "supported_on_os": true
+    },
+    {
+      "builtin_parameters": 18,
+      "create_verified": true,
+      "custom_parameters": 0,
+      "experimental": false,
+      "family": "POP",
+      "inputs": 1,
+      "notes": [],
+      "op_type": "triangulatePOP",
       "outputs": 1,
       "side_effect_class": "pure",
       "status": "supported",
@@ -9152,7 +9320,7 @@
       "family": "DAT",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.udtinDAT'>, 'probe_0648') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.udtinDAT'>, 'probe_0660') Type:<class 'tuple'>."
       ],
       "op_type": "udtinDAT",
       "outputs": null,
@@ -9168,7 +9336,7 @@
       "family": "DAT",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.udtoutDAT'>, 'probe_0649') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.udtoutDAT'>, 'probe_0661') Type:<class 'tuple'>."
       ],
       "op_type": "udtoutDAT",
       "outputs": null,
@@ -9219,7 +9387,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 61,
+      "builtin_parameters": 63,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -9338,7 +9506,7 @@
       "family": "DAT",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.webDAT'>, 'probe_0661') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.webDAT'>, 'probe_0673') Type:<class 'tuple'>."
       ],
       "op_type": "webDAT",
       "outputs": null,
@@ -9361,7 +9529,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 38,
+      "builtin_parameters": 40,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -9389,7 +9557,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 15,
+      "builtin_parameters": 18,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -9480,7 +9648,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.xblendCHOP'>, 'probe_0671') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.xblendCHOP'>, 'probe_0683') Type:<class 'tuple'>."
       ],
       "op_type": "xblendCHOP",
       "outputs": null,
@@ -9496,7 +9664,7 @@
       "family": "CHOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.xclipblenderCHOP'>, 'probe_0672') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.xclipblenderCHOP'>, 'probe_0684') Type:<class 'tuple'>."
       ],
       "op_type": "xclipblenderCHOP",
       "outputs": null,
@@ -9512,7 +9680,7 @@
       "family": "SOP",
       "inputs": null,
       "notes": [
-        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.xdeformSOP'>, 'probe_0673') Type:<class 'tuple'>."
+        "create failed: tdError: Invalid number or type of arguments. See help for details. Value:(<class 'td.xdeformSOP'>, 'probe_0685') Type:<class 'tuple'>."
       ],
       "op_type": "xdeformSOP",
       "outputs": null,
@@ -9577,7 +9745,7 @@
       "supported_on_os": true
     },
     {
-      "builtin_parameters": 74,
+      "builtin_parameters": 75,
       "create_verified": true,
       "custom_parameters": 0,
       "experimental": false,
@@ -9607,5 +9775,5 @@
   ],
   "probe_revision": 2,
   "schema_version": 1,
-  "touchdesigner_build": "2025.32050"
+  "touchdesigner_build": "2025.33550"
 }

@@ -173,6 +173,10 @@ ERROR_CATALOG = ErrorCatalog(
         "parameter_sequence_write_failed",
         "parameter_sequence_rollback_failed",
         "parameter_sequence_outcome_unknown",
+        # Python execution: a syntax error proves nothing ran; an exception keeps whatever the
+        # code did before it raised.
+        "python_syntax_error",
+        "python_exception",
         # Project save
         "project_path_mismatch",
         "project_file_changed",

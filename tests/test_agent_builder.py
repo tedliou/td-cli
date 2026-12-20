@@ -1,8 +1,11 @@
+import re
 from pathlib import Path
 from runpy import run_path
 from types import SimpleNamespace
 
 import pytest
+
+from td_cli.operator_catalog import LOCKED_TOUCHDESIGNER_VERSION
 
 
 def load_builder() -> dict[str, object]:
@@ -11,20 +14,24 @@ def load_builder() -> dict[str, object]:
 
 def test_locked_runtime_uses_touchdesigner_build_as_full_version() -> None:
     builder = load_builder()
-    application = SimpleNamespace(version="099", build="2025.32050")
+    application = SimpleNamespace(version="099", build=LOCKED_TOUCHDESIGNER_VERSION)
 
-    assert builder["locked_touchdesigner_version"](application) == "2025.32050"
+    assert (
+        builder["locked_touchdesigner_version"](application, LOCKED_TOUCHDESIGNER_VERSION)
+        == LOCKED_TOUCHDESIGNER_VERSION
+    )
 
 
 def test_unlocked_runtime_is_rejected_with_observed_build() -> None:
     builder = load_builder()
-    application = SimpleNamespace(version="099", build="2026.10000")
+    application = SimpleNamespace(version="099", build="1999.10000")
 
     with pytest.raises(
         RuntimeError,
-        match=r"locked TouchDesigner 2025\.32050 required; got 2026\.10000",
+        match=rf"locked TouchDesigner {re.escape(LOCKED_TOUCHDESIGNER_VERSION)} required; "
+        r"got 1999\.10000",
     ):
-        builder["locked_touchdesigner_version"](application)
+        builder["locked_touchdesigner_version"](application, LOCKED_TOUCHDESIGNER_VERSION)
 
 
 class PulseParameter:
@@ -138,13 +145,13 @@ def test_extension_object_expression_instantiates_agent_extension() -> None:
             "op": operators.__getitem__,
             "me": agent,
             "project": object(),
-            "app": SimpleNamespace(build="2025.32050"),
+            "app": SimpleNamespace(build=LOCKED_TOUCHDESIGNER_VERSION),
         },
     )
 
     assert isinstance(extension, FakeExtension)
     assert extension.owner is agent
-    assert extension.app_info.build == "2025.32050"
+    assert extension.app_info.build == LOCKED_TOUCHDESIGNER_VERSION
 
 
 class FakeConnector:
@@ -204,7 +211,7 @@ def test_canonical_build_removes_unused_generated_socket_callbacks(tmp_path: Pat
     builder = run_path(
         str(Path("agent/build_td.py")),
         init_globals={
-            "app": SimpleNamespace(build="2025.32050"),
+            "app": SimpleNamespace(build=LOCKED_TOUCHDESIGNER_VERSION),
             "op": lambda path: project if path == "/project1" else None,
             "baseCOMP": "baseCOMP",
             "textDAT": "textDAT",

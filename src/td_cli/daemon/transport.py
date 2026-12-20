@@ -25,8 +25,8 @@ from td_cli.daemon.lifecycle import (
     RequestLifecycle,
 )
 from td_cli.daemon.storage import RequestStore
+from td_cli.operator_catalog import LOCKED_TOUCHDESIGNER_VERSION
 from td_cli.protocol import PROTOCOL_VERSION
-from td_cli.release import LOCKED_TOUCHDESIGNER_VERSION
 
 LOGGER = logging.getLogger("td_cli.daemon.lifecycle")
 DEFAULT_EXECUTION_LEASES = {

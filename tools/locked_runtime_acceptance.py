@@ -22,7 +22,9 @@ RESULT = REPOSITORY / ".tmp-locked-runtime-acceptance.json"
 AGENT_STATE = REPOSITORY / ".tmp-locked-runtime-agent-state.json"
 REINIT_RESULT = REPOSITORY / ".tmp-locked-runtime-reinit.json"
 SAVED_PROJECT = Path(r"C:\Users\Ted\AppData\Local\Temp\td-cli-runtime-acceptance\saved-online.toe")
-LOCKED_BUILD = "2025.32050"
+LOCKED_BUILD = json.loads((SOURCE / "manifest.json").read_text(encoding="utf-8"))[
+    "locked_touchdesigner_version"
+]
 source_revision = __import__("runpy").run_path(
     str(REPOSITORY / "tools" / "runtime_acceptance_common.py")
 )["source_revision"]

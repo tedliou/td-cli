@@ -91,11 +91,30 @@ jobs:
             Pop-Location
           }
 
+  # The committed td-agent.tox is built in TouchDesigner on the owner's machine. It must be current:
+  # built from these Agent sources, in the locked build, with the digest its build manifest records.
+  agent-artifact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      # astral-sh/setup-uv v10.1.0
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: "0.8.11"
+          enable-cache: true
+          prune-cache: true
+          download-from-astral-mirror: false
+      - run: uv sync --locked --python 3.11
+      - run: uv run td-agent inspect-artifact agent/artifact/td-agent.tox --source agent
+
   # The only required check. It fails when a job it needs failed or was
   # cancelled, and is not reported red when a newer push cancelled the run.
   ci:
     if: ${{ !cancelled() }}
-    needs: [quality-and-tests, executable-build-smoke]
+    needs: [quality-and-tests, executable-build-smoke, agent-artifact]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -105,3 +124,32 @@ jobs:
           esac
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
+
+  # Merging is releasing: on main, once ci passes, publish the pyproject version when its tag does
+  # not exist yet (docs/release-operations.md).
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [ci]
+    runs-on: windows-2022
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      PYTHONHASHSEED: "0"
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      # astral-sh/setup-uv v10.1.0
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4
+        with:
+          version: "0.8.11"
+          prune-cache: true
+          download-from-astral-mirror: false
+      - run: uv sync --locked --python 3.11
+      - run: rustup set default-host x86_64-pc-windows-gnu
+      - run: rustup toolchain install
+        working-directory: native/td
+      - run: uv run python scripts/publish_release.py
+        env:
+          GH_TOKEN: ${{ github.token }}

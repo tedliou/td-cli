@@ -22,4 +22,4 @@ Socket.IO integration 或 TouchDesigner 實機驗收時，先讀取並遵循
 
 ## TouchDesigner 實機
 
-只支援 `agent/manifest.json` 的 `locked_touchdesigner_version` 這一版 TouchDesigner，舊版不維護。需要 TouchDesigner 的步驟（建置 `td-agent.tox`、重建 operator catalog、實機驗收）在作者的 Windows 電腦上做，雲端 session 只改程式與文件。
+只支援 `agent/manifest.json` 的 `locked_touchdesigner_version` 這一版 TouchDesigner，舊版不維護。需要 TouchDesigner 的步驟（建置 `td-agent.tox`、重建 operator catalog、實機驗收）在作者的 Windows 電腦上做，雲端 session 只改程式與文件。改了 `agent/manifest.json` 或它列出的來源（含版本號），就要在作者電腦重建並提交 `agent/artifact/td-agent.tox` 與它的 build manifest，否則 CI 的 `agent-artifact` job 失敗。

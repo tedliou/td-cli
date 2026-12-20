@@ -44,6 +44,10 @@ _Avoid_: closing project, shutting-down connection
 A typed TouchDesigner operation routed by the daemon to exactly one TouchDesigner Instance.
 _Avoid_: script, arbitrary Python
 
+**Python Execution**:
+The `python.execute` Command: caller-supplied Python source that the Agent runs on the TouchDesigner main thread with Textport-like globals, returning captured output and the value of a final expression. It is trusted code, not a sandbox: it can do anything TouchDesigner's Python can, and an exception outcome keeps every change made before the raise, because nothing is rolled back.
+_Avoid_: script Command, sandboxed Python, safe eval
+
 **Operator Path**:
 The canonical absolute TouchDesigner path of an Operator. Public Commands do not accept relative paths, shortcuts, patterns, or traversal segments.
 _Avoid_: relative OP path, OP shortcut
@@ -105,7 +109,7 @@ A dispatched Request whose completion cannot be determined: its TouchDesigner In
 _Avoid_: failed request, lost command
 
 **Release**:
-A single versioned distribution containing the three executable tools and the Agent Component.
+A single versioned distribution containing the three executable tools and the Agent Component. CI publishes it when a merge to `main` carries a version whose tag does not exist yet.
 _Avoid_: CLI-only release, agent-only release
 
 **Release Artifact**:

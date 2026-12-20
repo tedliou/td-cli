@@ -1,5 +1,5 @@
 {
- "release_version": "1.0.0",
+ "release_version": "1.1.0",
  "protocol_version": 4,
  "cli": {
   "help": "Control supported TouchDesigner Instances through the local Daemon.",
@@ -4974,6 +4974,107 @@
      }
     }
    },
+   "python": {
+    "help": null,
+    "params": [],
+    "commands": {
+     "execute": {
+      "help": "Submit the python.execute Command: run Python in the Instance as the Textport would; full input schema: td commands schema python.execute.",
+      "params": [
+       {
+        "kind": "option",
+        "name": "code",
+        "opts": [
+         "--code"
+        ],
+        "secondary_opts": [],
+        "type": {
+         "name": "string"
+        },
+        "default": null,
+        "required": false,
+        "is_flag": false,
+        "help": "Python source to run; the value of a final expression is returned."
+       },
+       {
+        "kind": "option",
+        "name": "file",
+        "opts": [
+         "--file"
+        ],
+        "secondary_opts": [],
+        "type": {
+         "name": "string"
+        },
+        "default": null,
+        "required": false,
+        "is_flag": false,
+        "help": "Read the Python source from a UTF-8 file, or - for stdin."
+       },
+       {
+        "kind": "option",
+        "name": "input",
+        "opts": [
+         "--input"
+        ],
+        "secondary_opts": [],
+        "type": {
+         "name": "string"
+        },
+        "default": null,
+        "required": false,
+        "is_flag": false,
+        "help": "Command input as one JSON object; see td commands schema NAME."
+       },
+       {
+        "kind": "option",
+        "name": "input_file",
+        "opts": [
+         "--input-file"
+        ],
+        "secondary_opts": [],
+        "type": {
+         "name": "string"
+        },
+        "default": null,
+        "required": false,
+        "is_flag": false,
+        "help": "Read the JSON input object from a UTF-8 file, or - for stdin."
+       },
+       {
+        "kind": "option",
+        "name": "no_wait",
+        "opts": [
+         "--no-wait"
+        ],
+        "secondary_opts": [],
+        "type": {
+         "name": "bool"
+        },
+        "default": false,
+        "required": false,
+        "is_flag": true,
+        "help": "Return the queued Request snapshot instead of waiting for its outcome."
+       },
+       {
+        "kind": "option",
+        "name": "request_id",
+        "opts": [
+         "--request-id"
+        ],
+        "secondary_opts": [],
+        "type": {
+         "name": "string"
+        },
+        "default": null,
+        "required": false,
+        "is_flag": false,
+        "help": "Client-chosen Request ID (UUID); default is a new UUIDv7."
+       }
+      ]
+     }
+    }
+   },
    "commands": {
     "help": null,
     "params": [],
@@ -7042,6 +7143,27 @@
     "type": "object"
    }
   },
+  "python.execute": {
+   "effect": "mutation",
+   "batchable": false,
+   "frame_batchable": false,
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "source": {
+      "description": "Python source run on the TouchDesigner main thread with the Textport globals; the value of a final expression statement is returned.",
+      "minLength": 1,
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source"
+    ],
+    "title": "PythonExecuteInput",
+    "type": "object"
+   }
+  },
   "batch.execute": {
    "effect": "read_only",
    "batchable": false,
@@ -7260,6 +7382,8 @@
    "project_path_mismatch",
    "project_save_outcome_unknown",
    "protocol_incompatible",
+   "python_exception",
+   "python_syntax_error",
    "request_id_conflict",
    "request_identity_invalid",
    "request_not_found",

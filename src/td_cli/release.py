@@ -5,13 +5,14 @@ import json
 import re
 import time
 import zipfile
-from importlib.metadata import version
 from pathlib import Path
+from typing import Any
 
+from td_cli import __version__
+from td_cli.agent_artifact import agent_artifact_problems
 from td_cli.licensing import license_files
 
-RELEASE_VERSION = version("touchdesigner-cli")
-LOCKED_TOUCHDESIGNER_VERSION = "2025.32050"
+RELEASE_VERSION = __version__
 # Canonical SemVer from 0.1.0 on, with an optional alpha, beta, or rc pre-release; 0.0.x stays
 # unreleasable and build metadata is never accepted.
 RELEASE_VERSION_PATTERN = re.compile(
@@ -24,34 +25,21 @@ def is_approved_release_version(value: str) -> bool:
     return RELEASE_VERSION_PATTERN.fullmatch(value) is not None
 
 
-def _load_json(path: Path) -> dict[str, object]:
+def _load_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def validate_agent_stage(stage: Path, *, expected_commit: str | None = None) -> None:
-    required = ("td-agent.tox", "manifest.json", "verification.json")
-    missing = [name for name in required if not (stage / name).is_file()]
-    if missing:
-        raise ValueError(f"Agent Component stage is missing: {', '.join(missing)}")
-    manifest = _load_json(stage / "manifest.json")
-    verification = _load_json(stage / "verification.json")
-    if manifest.get("agent_version") != RELEASE_VERSION:
-        raise ValueError("Agent Component Release Version does not match pyproject.toml")
-    if manifest.get("locked_touchdesigner_version") != LOCKED_TOUCHDESIGNER_VERSION:
-        raise ValueError("Agent Component TouchDesigner version is not locked")
-    if verification.get("validated") is not True:
-        raise ValueError("Agent Component verification did not pass")
-    if expected_commit is not None and (
-        manifest.get("source_commit") != expected_commit
-        or verification.get("source_commit") != expected_commit
-    ):
-        raise ValueError("Agent Component source commit does not match")
-    digest = hashlib.sha256((stage / "td-agent.tox").read_bytes()).hexdigest()
-    if manifest.get("artifact_sha256") != digest or verification.get("artifact_sha256") != digest:
-        raise ValueError("Agent Component artifact digest does not match")
+def validate_agent_artifact(artifact: Path, source: Path) -> dict[str, Any]:
+    """The build manifest of a current artifact for this Release, or ValueError."""
+    evidence, problems = agent_artifact_problems(artifact, source)
+    if _load_json(source / "manifest.json").get("agent_version") != RELEASE_VERSION:
+        problems.append("Agent manifest version does not match pyproject.toml")
+    if problems:
+        raise ValueError("Agent Component artifact: " + "; ".join(problems))
+    return evidence
 
 
-def _write_zip(path: Path, files: dict[str, Path], source_epoch: int) -> None:
+def _write_zip(path: Path, files: dict[str, Path | bytes], source_epoch: int) -> None:
     timestamp = time.gmtime(max(source_epoch, 315532800))[:6]
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for name in sorted(files):
@@ -59,7 +47,9 @@ def _write_zip(path: Path, files: dict[str, Path], source_epoch: int) -> None:
             info.create_system = 0
             info.external_attr = 0
             info.compress_type = zipfile.ZIP_DEFLATED
-            archive.writestr(info, files[name].read_bytes(), compresslevel=9)
+            content = files[name]
+            data = content if isinstance(content, bytes) else content.read_bytes()
+            archive.writestr(info, data, compresslevel=9)
 
 
 def _native_files(bundle: Path) -> dict[str, Path]:
@@ -89,32 +79,52 @@ def _onedir_files(bundle: Path) -> dict[str, Path]:
 
 def package_release(
     executables: Path,
-    agent_stage: Path,
+    agent_source: Path,
     output: Path,
     *,
     source_epoch: int,
-    expected_commit: str | None = None,
+    artifact: Path | None = None,
+    source_commit: str | None = None,
 ) -> list[Path]:
-    validate_agent_stage(agent_stage, expected_commit=expected_commit)
+    """Package the four Release ZIPs, SHA256SUMS and the install scripts into ``output``.
+
+    The Agent Component is the committed ``td-agent.tox`` (by default ``artifact/`` inside
+    ``agent_source``); it must be current for the canonical sources and the locked build.
+    """
+    artifact = artifact or agent_source / "artifact" / "td-agent.tox"
+    evidence = validate_agent_artifact(artifact, agent_source)
+    touchdesigner_version = str(evidence["touchdesigner_version"])
+    component_manifest: dict[str, Any] = {
+        **evidence,
+        "agent_version": RELEASE_VERSION,
+        "locked_touchdesigner_version": touchdesigner_version,
+    }
+    if source_commit is not None:
+        component_manifest["source_commit"] = source_commit
     notices = license_files(Path("."))
     output.mkdir(parents=True, exist_ok=True)
-    layouts = {
-        f"td-v{RELEASE_VERSION}-windows-x86_64.zip": _native_files(executables / "td"),
-        f"td-daemon-v{RELEASE_VERSION}-windows-x86_64.zip": _onedir_files(
-            executables / "td-daemon"
-        ),
-        f"td-agent-cli-v{RELEASE_VERSION}-windows-x86_64.zip": _onedir_files(
-            executables / "td-agent"
-        ),
-        f"td-agent-component-v{RELEASE_VERSION}-td{LOCKED_TOUCHDESIGNER_VERSION}.zip": {
-            name: agent_stage / name
-            for name in ("td-agent.tox", "manifest.json", "verification.json")
+    layouts: dict[str, dict[str, Path | bytes]] = {
+        f"td-v{RELEASE_VERSION}-windows-x86_64.zip": {**_native_files(executables / "td")},
+        f"td-daemon-v{RELEASE_VERSION}-windows-x86_64.zip": {
+            **_onedir_files(executables / "td-daemon")
+        },
+        f"td-agent-cli-v{RELEASE_VERSION}-windows-x86_64.zip": {
+            **_onedir_files(executables / "td-agent")
+        },
+        f"td-agent-component-v{RELEASE_VERSION}-td{touchdesigner_version}.zip": {
+            "td-agent.tox": artifact,
+            "manifest.json": (
+                json.dumps(component_manifest, indent=2, sort_keys=True) + "\n"
+            ).encode("utf-8"),
         },
     }
     for files in layouts.values():
         files.update(notices)
     missing = [
-        str(path) for files in layouts.values() for path in files.values() if not path.is_file()
+        str(path)
+        for files in layouts.values()
+        for path in files.values()
+        if isinstance(path, Path) and not path.is_file()
     ]
     if missing:
         raise ValueError(f"Release input is missing: {', '.join(missing)}")
@@ -130,9 +140,10 @@ def package_release(
         "\n".join(checksum_lines) + "\n", encoding="utf-8", newline="\n"
     )
     install_template = Path("packaging/install.ps1").read_text(encoding="utf-8")
-    (output / "install.ps1").write_text(
-        install_template.replace("__VERSION__", RELEASE_VERSION), encoding="utf-8", newline="\n"
+    install_script = install_template.replace("__VERSION__", RELEASE_VERSION).replace(
+        "__TOUCHDESIGNER_VERSION__", touchdesigner_version
     )
+    (output / "install.ps1").write_text(install_script, encoding="utf-8", newline="\n")
     (output / "uninstall.ps1").write_text(
         Path("packaging/uninstall.ps1").read_text(encoding="utf-8"), encoding="utf-8", newline="\n"
     )

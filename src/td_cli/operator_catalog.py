@@ -40,8 +40,12 @@ class OperatorCatalog:
 
 
 def _load_catalog() -> OperatorCatalog:
-    resource = files("td_cli.data").joinpath("touchdesigner-2025.32050-operators.json")
+    resource = files("td_cli.data").joinpath("operator-catalog.json")
     return OperatorCatalog(json.loads(resource.read_text(encoding="utf-8")))
 
 
 OPERATOR_CATALOG = _load_catalog()
+# The one TouchDesigner build td-cli supports. Its source of truth is `locked_touchdesigner_version`
+# in agent/manifest.json; the catalog probed in that build carries it, and the packaged copy of the
+# catalog is what an installed Daemon or td-agent can read. Tests keep the three equal.
+LOCKED_TOUCHDESIGNER_VERSION = OPERATOR_CATALOG.touchdesigner_build
