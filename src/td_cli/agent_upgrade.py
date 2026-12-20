@@ -90,16 +90,14 @@ V0110_HASHES = {
     "heartbeat_execute": "bf063df9c555f044ecbe7cf23d91e4df16dda5d5b5f48832e0a1490bfa680303",
     "operator_catalog": "565725f8064aeac1320379325c3ab24e2e184068ea14b0e1f136f38736720fef",
 }
-# Agent 1.0.0 as TouchDesigner 2025.32050 saved it, read with the locked vendor tools. Its
-# heartbeat_execute and operator catalog sources are byte-identical to 0.11.0's.
-# PENDING: the three empty values are recorded on the owner's machine from the v1.0.0 Release's
-# td-agent.tox (docs/release-operations.md); tests fail until they are 64-hex digests.
+# Agent 1.0.0 as TouchDesigner 2025.32050 saved it, read with the vendor tools from the v1.0.0
+# Release's td-agent.tox.
 V100_HASHES = {
-    "agent_extension": "",
-    "agent_manifest": "",
-    "socket_callbacks": "",
-    "heartbeat_execute": V0110_HASHES["heartbeat_execute"],
-    "operator_catalog": V0110_HASHES["operator_catalog"],
+    "agent_extension": "f8b58993bde615c93831289f9c9128d3c67c33a8f509e44afcba13ed7c5bdb77",
+    "agent_manifest": "9ac846e24a568056c92697a3045a4e6645d4067b711b5bdc68c0e124e44c5106",
+    "socket_callbacks": "1942b393aee85e0fc01b500cb97e94fb73bd1a9a5d52a7148376792c7f2437ab",
+    "heartbeat_execute": "bf063df9c555f044ecbe7cf23d91e4df16dda5d5b5f48832e0a1490bfa680303",
+    "operator_catalog": "565725f8064aeac1320379325c3ab24e2e184068ea14b0e1f136f38736720fef",
 }
 # The SocketIO DAT events of every approved pre-v4 Agent; Protocol v4 removed request_execute.
 PROTOCOL3_EVENTS_TABLE_SHA256 = "3808f124e6bc22c59814941a4df218c186966cc2dd2526794b0383f39d4ee351"

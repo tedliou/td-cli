@@ -18,7 +18,7 @@ Cold process-service startup shares the visible `td --timeout` command budget (d
 ## Requirements
 
 - Windows x86-64
-- TouchDesigner `2025.32050`, the one build td-cli supports
+- TouchDesigner `2025.33550`, the one build td-cli supports
   (`locked_touchdesigner_version` in [`agent/manifest.json`](agent/manifest.json)); other
   builds, older ones included, are not supported
 

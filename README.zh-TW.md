@@ -16,7 +16,7 @@ Textport 一樣執行；不接受遠端網路控制。
 ## 系統需求
 
 - Windows x86-64
-- TouchDesigner `2025.32050`，td-cli 唯一支援的 build（[`agent/manifest.json`](agent/manifest.json)
+- TouchDesigner `2025.33550`，td-cli 唯一支援的 build（[`agent/manifest.json`](agent/manifest.json)
   的 `locked_touchdesigner_version`）；其他 build，包括舊版，都不支援
 
 <!-- doc-section: install -->

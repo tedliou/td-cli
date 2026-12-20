@@ -1,0 +1,1 @@
+{"artifact_sha256":"61c4a4049bc6a42b377bfeecc42d8c2a55b12adcbdbc88246cd684938dc1c3c5","operators":["agent_extension","agent_manifest","auth_table","events_table","heartbeat_execute","operator_catalog","socket_callbacks","socketio1"],"source_revision":"c00e2f1b17bbf52ef8887ddb29ceb3397070635167209539863c4915eb05599d","touchdesigner_version":"2025.33550"}
