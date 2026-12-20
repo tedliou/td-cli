@@ -1,11 +1,13 @@
 import hashlib
 import json
+import re
 import zipfile
 from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
 
+from td_cli import __version__
 from td_cli import agent_upgrade as upgrade
 from td_cli.agent_tool import app
 
@@ -24,7 +26,7 @@ class ArchiveVendor:
     def __init__(self, directory, deadline):
         pass
 
-    def expand(self, path):
+    def expand(self, path, builds=None):
         root = path.with_name(path.name + ".dir")
         with zipfile.ZipFile(path) as archive:
             archive.extractall(root)
@@ -34,11 +36,13 @@ class ArchiveVendor:
         packed(path.with_name(path.name + ".dir"), path)
 
 
-@pytest.fixture(params=["0.3.1", "0.6.0", "0.7.0", "0.7.1", "0.8.0", "0.9.0", "0.10.0", "0.11.0"])
+@pytest.fixture(
+    params=["0.3.1", "0.6.0", "0.7.0", "0.7.1", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "1.0.0"]
+)
 def migration(tmp_path, monkeypatch, request):
-    def component(root, version):
+    def component(root, version, build):
         root.mkdir(parents=True)
-        info = {"agent_version": version, "locked_touchdesigner_version": upgrade.BUILD}
+        info = {"agent_version": version, "locked_touchdesigner_version": build}
         for name in upgrade.SCRIPT_NAMES:
             value = json.dumps(info) if name == "agent_manifest" else version + name
             (root / (name + ".text")).write_text(value)
@@ -48,12 +52,13 @@ def migration(tmp_path, monkeypatch, request):
         return root
 
     source_root = tmp_path / "source"
-    source = component(source_root / "project1" / "my_agent", request.param)
+    source_build = upgrade.APPROVED_AGENTS[request.param][0]
+    source = component(source_root / "project1" / "my_agent", request.param, source_build)
     (source_root / "media.parm").write_bytes(b"relative media path\x00unchanged")
     target_root = tmp_path / "target"
-    target_component = component(target_root / "td_agent", "1.0.0")
+    target_component = component(target_root / "td_agent", __version__, upgrade.BUILD)
     target_component.with_suffix(".cparm").write_bytes(b"known connection-state definition")
-    if request.param in {"0.6.0", "0.7.0", "0.7.1", "0.8.0", "0.9.0", "0.10.0", "0.11.0"}:
+    if request.param in upgrade.CONNECTION_STATE_VERSIONS:
         source.with_suffix(".cparm").write_bytes(b"known connection-state definition")
         source.with_suffix(".parm").write_bytes(
             b"?\nenableexternaltox 0 off\nConnectionstate 67109184 online\n?\n"
@@ -72,19 +77,8 @@ def migration(tmp_path, monkeypatch, request):
             }
         )
     )
-    monkeypatch.setattr(
-        upgrade,
-        {
-            "0.3.1": "LEGACY_HASHES",
-            "0.6.0": "V060_HASHES",
-            "0.7.0": "V070_HASHES",
-            "0.7.1": "V071_HASHES",
-            "0.8.0": "V080_HASHES",
-            "0.9.0": "V090_HASHES",
-            "0.10.0": "V0100_HASHES",
-            "0.11.0": "V0110_HASHES",
-        }[request.param],
-        upgrade.script_hashes(source),
+    monkeypatch.setitem(
+        upgrade.APPROVED_AGENTS, request.param, (source_build, upgrade.script_hashes(source))
     )
     monkeypatch.setattr(upgrade, "VendorTools", ArchiveVendor)
     monkeypatch.setattr(upgrade, "assert_project_closed", lambda *args: None)
@@ -120,7 +114,7 @@ def test_public_upgrade_preserves_graph_path_and_backup_then_is_noop(migration):
     assert Path(report["backup"]).read_bytes() == original
     with zipfile.ZipFile(project) as archive:
         assert archive.read("media.parm") == b"relative media path\x00unchanged"
-        assert b'"1.0.0"' in archive.read("project1/my_agent/agent_manifest.text")
+        assert f'"{__version__}"'.encode() in archive.read("project1/my_agent/agent_manifest.text")
         assert archive.read("project1/my_agent.cparm") == b"known connection-state definition"
         assert archive.read("project1/my_agent.parm").count(b"Connectionstate ") == 1
     upgraded = project.read_bytes()
@@ -166,7 +160,7 @@ def test_vendor_timeout_has_explicit_failure_and_preserves_original(migration, m
     original = project.read_bytes()
 
     class TimeoutVendor(ArchiveVendor):
-        def expand(self, path):
+        def expand(self, path, builds=None):
             raise subprocess.TimeoutExpired("toeexpand.exe", 30)
 
     monkeypatch.setattr(upgrade, "VendorTools", TimeoutVendor)
@@ -272,3 +266,52 @@ def test_an_approved_agent_with_the_protocol3_event_table_upgrades_to_the_v4_tab
     assert result.exit_code == 0, result.output
     with zipfile.ZipFile(project) as archive:
         assert archive.read("project1/my_agent/events_table.table") == protocol4
+
+
+def test_every_approved_agent_has_complete_recorded_script_hashes():
+    for version, (build, hashes) in upgrade.APPROVED_AGENTS.items():
+        assert build in upgrade.PROJECT_BUILDS
+        assert set(hashes) == set(upgrade.SCRIPT_NAMES), version
+        assert all(re.fullmatch(r"[0-9a-f]{64}", value) for value in hashes.values()), (
+            f"Agent {version} script hashes are not recorded yet"
+        )
+
+
+def test_an_approved_agent_claiming_another_build_is_rejected(migration):
+    project, _, _, temporary = migration
+    source = temporary / "source"
+    manifest_text = source / "project1/my_agent/agent_manifest.text"
+    info = json.loads(manifest_text.read_text())
+    manifest_text.write_text(json.dumps({**info, "locked_touchdesigner_version": "1999.10000"}))
+    packed(source, project)
+    original = project.read_bytes()
+    result = invoke(migration)
+    assert result.exit_code == 1
+    assert "unsupported embedded Agent build" in result.output
+    assert project.read_bytes() == original
+
+
+@pytest.mark.parametrize(
+    ("saved", "builds", "accepted"),
+    [
+        (upgrade.BUILD, frozenset({upgrade.BUILD}), True),
+        (upgrade.PREVIOUS_LOCKED_BUILD, upgrade.PROJECT_BUILDS, True),
+        ("1999.10000", upgrade.PROJECT_BUILDS, False),
+    ],
+)
+def test_vendor_expansion_accepts_only_the_expected_saved_builds(
+    tmp_path, monkeypatch, saved, builds, accepted
+):
+    from types import SimpleNamespace
+
+    target = tmp_path / "work.toe"
+    expanded = tmp_path / "work.toe.dir"
+    expanded.mkdir()
+    (expanded / ".build").write_text(f"version 099\nbuild {saved}\n", encoding="utf-8")
+    vendor = upgrade.VendorTools(tmp_path, deadline=float("inf"))
+    monkeypatch.setattr(vendor, "run", lambda name, path: SimpleNamespace(returncode=1))
+    if accepted:
+        assert vendor.expand(target, builds) == expanded
+    else:
+        with pytest.raises(upgrade.UpgradeError, match="unsupported TouchDesigner build"):
+            vendor.expand(target, builds)

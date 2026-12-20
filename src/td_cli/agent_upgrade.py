@@ -90,11 +90,42 @@ V0110_HASHES = {
     "heartbeat_execute": "bf063df9c555f044ecbe7cf23d91e4df16dda5d5b5f48832e0a1490bfa680303",
     "operator_catalog": "565725f8064aeac1320379325c3ab24e2e184068ea14b0e1f136f38736720fef",
 }
+# Agent 1.0.0 as TouchDesigner 2025.32050 saved it, read with the locked vendor tools. Its
+# heartbeat_execute and operator catalog sources are byte-identical to 0.11.0's.
+# PENDING: the three empty values are recorded on the owner's machine from the v1.0.0 Release's
+# td-agent.tox (docs/release-operations.md); tests fail until they are 64-hex digests.
+V100_HASHES = {
+    "agent_extension": "",
+    "agent_manifest": "",
+    "socket_callbacks": "",
+    "heartbeat_execute": V0110_HASHES["heartbeat_execute"],
+    "operator_catalog": V0110_HASHES["operator_catalog"],
+}
 # The SocketIO DAT events of every approved pre-v4 Agent; Protocol v4 removed request_execute.
 PROTOCOL3_EVENTS_TABLE_SHA256 = "3808f124e6bc22c59814941a4df218c186966cc2dd2526794b0383f39d4ee351"
 CONNECTION_STATE_VERSIONS = frozenset(
-    {"0.6.0", "0.7.0", "0.7.1", "0.8.0", "0.9.0", "0.10.0", "0.11.0"}
+    {"0.6.0", "0.7.0", "0.7.1", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "1.0.0"}
 )
+# Every approved earlier Agent: its version, the TouchDesigner build it was locked to, and the
+# hashes of its scripts as that build embedded them. A project carrying one may still be saved by
+# that build, so the vendor tools accept it; the upgraded project is then opened in BUILD.
+PREVIOUS_LOCKED_BUILD = "2025.32050"
+APPROVED_AGENTS: dict[str, tuple[str, dict[str, str]]] = {
+    version: (PREVIOUS_LOCKED_BUILD, hashes)
+    for version, hashes in (
+        ("0.3.1", LEGACY_HASHES),
+        ("0.4.0", V040_HASHES),
+        ("0.6.0", V060_HASHES),
+        ("0.7.0", V070_HASHES),
+        ("0.7.1", V071_HASHES),
+        ("0.8.0", V080_HASHES),
+        ("0.9.0", V090_HASHES),
+        ("0.10.0", V0100_HASHES),
+        ("0.11.0", V0110_HASHES),
+        ("1.0.0", V100_HASHES),
+    )
+}
+PROJECT_BUILDS = frozenset({BUILD, *(build for build, _ in APPROVED_AGENTS.values())})
 
 
 class UpgradeError(ValueError):
@@ -142,14 +173,13 @@ class VendorTools:
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
 
-    def expand(self, path: Path) -> Path:
+    def expand(self, path: Path, builds: frozenset[str] = frozenset({BUILD})) -> Path:
         result = self.run("toeexpand.exe", path)
         expanded = path.with_name(path.name + ".dir")
         # The locked vendor utility returns 1 on successful expansion.
         if result.returncode != 1 or not expanded.is_dir():
             raise UpgradeError("vendor expansion failed")
-        build = (expanded / ".build").read_text(encoding="utf-8")
-        if f"build {BUILD}\n" not in build:
+        if saved_build(expanded) not in builds:
             raise UpgradeError("project or artifact uses an unsupported TouchDesigner build")
         return expanded
 
@@ -157,6 +187,14 @@ class VendorTools:
         if self.run("toecollapse.exe", path).returncode != 0:
             raise UpgradeError("vendor collapse failed")
         digest(path)
+
+
+def saved_build(expanded: Path) -> str | None:
+    """The TouchDesigner build an expanded .toe or .tox was saved with."""
+    for line in (expanded / ".build").read_text(encoding="utf-8").splitlines():
+        if line.startswith("build "):
+            return line.removeprefix("build ").strip()
+    return None
 
 
 def snapshot(root: Path) -> dict[str, str]:
@@ -172,7 +210,9 @@ def manifest(component: Path) -> dict[str, Any]:
         result = json.loads(raw[raw.index(b"{") :].decode("utf-8"))
     except (ValueError, UnicodeError) as exc:
         raise UpgradeError("invalid embedded Agent manifest") from exc
-    if not isinstance(result, dict) or result.get("locked_touchdesigner_version") != BUILD:
+    if not isinstance(result, dict) or result.get("locked_touchdesigner_version") not in (
+        PROJECT_BUILDS
+    ):
         raise UpgradeError("unsupported embedded Agent build")
     return result
 
@@ -190,22 +230,12 @@ def identify(root: Path, target: Path) -> tuple[Path, bool]:
     hashes = script_hashes(component)
     same = hashes == script_hashes(target)
     version = info.get("agent_version")
-    approved = (
-        {
-            "0.3.1": LEGACY_HASHES,
-            "0.4.0": V040_HASHES,
-            "0.6.0": V060_HASHES,
-            "0.7.0": V070_HASHES,
-            "0.7.1": V071_HASHES,
-            "0.8.0": V080_HASHES,
-            "0.9.0": V090_HASHES,
-            "0.10.0": V0100_HASHES,
-            "0.11.0": V0110_HASHES,
-        }.get(version)
-        if isinstance(version, str)
-        else None
-    )
-    if not same and hashes != approved:
+    approved = APPROVED_AGENTS.get(version) if isinstance(version, str) else None
+    if not same and (
+        approved is None
+        or hashes != approved[1]
+        or info.get("locked_touchdesigner_version") != approved[0]
+    ):
         raise UpgradeError("embedded Agent is modified or has an unsupported version")
     if {p.name for p in component.iterdir()} != {p.name for p in target.iterdir()}:
         raise UpgradeError("embedded Agent has unknown or missing children")
@@ -337,7 +367,7 @@ def upgrade_project(
             raise UpgradeError("unsupported target Agent version")
         staged = scratch / "project.toe"
         shutil.copyfile(project, staged)
-        expanded = vendor.expand(staged)
+        expanded = vendor.expand(staged, PROJECT_BUILDS)
         before = snapshot(expanded)
         component, same = identify(expanded, target)
         operator_path = "/" + component.relative_to(expanded).as_posix()
@@ -353,7 +383,7 @@ def upgrade_project(
         vendor.collapse(staged)
         baseline = scratch / "baseline.toe"
         shutil.copyfile(staged, baseline)
-        if snapshot(vendor.expand(baseline)) != before:
+        if snapshot(vendor.expand(baseline, PROJECT_BUILDS)) != before:
             raise UpgradeError("vendor round trip changed expanded project content")
         # Keep the existing component root descriptor, location, and parent layout.
         for old in component.iterdir():
@@ -385,7 +415,7 @@ def upgrade_project(
         vendor.collapse(staged)
         verify = scratch / "verify.toe"
         shutil.copyfile(staged, verify)
-        verified = vendor.expand(verify)
+        verified = vendor.expand(verify, PROJECT_BUILDS)
         observed = snapshot(verified)
         if observed != expected:
             changed = sorted(
