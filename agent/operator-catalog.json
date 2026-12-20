@@ -118,8 +118,8 @@
       "notes": [],
       "op_type": "alembicoutPOP",
       "outputs": 1,
-      "side_effect_class": "pure",
-      "status": "supported",
+      "side_effect_class": "file",
+      "status": "conditional",
       "supported_on_os": true
     },
     {
@@ -3166,8 +3166,8 @@
       "notes": [],
       "op_type": "gltfinCOMP",
       "outputs": 2,
-      "side_effect_class": "pure",
-      "status": "supported",
+      "side_effect_class": "loader",
+      "status": "conditional",
       "supported_on_os": true
     },
     {
@@ -3180,8 +3180,8 @@
       "notes": [],
       "op_type": "gltfoutCOMP",
       "outputs": 0,
-      "side_effect_class": "pure",
-      "status": "supported",
+      "side_effect_class": "file",
+      "status": "conditional",
       "supported_on_os": true
     },
     {
