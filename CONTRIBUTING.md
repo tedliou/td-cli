@@ -79,7 +79,8 @@ pull request that needs it: the exact build, artifact, commands, observations, a
 
 A pull request describes observable behavior and compatibility changes, lists verification evidence,
 and discloses any TouchDesigner runtime work that was not executed. `main` accepts changes only
-through pull requests, and the `ci` check must pass. Pull requests merge by squash, so the title is
+through pull requests, and the `ci` and `gate / gate` checks must pass. The gate reviews each pull
+request and merges the ones it approves. Pull requests merge by squash, so the title is
 a [Conventional Commits](https://www.conventionalcommits.org/) subject. Release publication is
 described in [docs/release-operations.md](docs/release-operations.md); a pull request that does not
 change the version publishes nothing.
