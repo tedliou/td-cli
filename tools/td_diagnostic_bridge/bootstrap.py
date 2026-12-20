@@ -14,6 +14,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 CORE_PATH = REPOSITORY_ROOT / "tools" / "td_diagnostic_bridge" / "core.py"
 SERVER_PATH = REPOSITORY_ROOT / "tools" / "td_diagnostic_bridge" / "server.py"
 CONFIG_PATH = Path(os.environ["LOCALAPPDATA"]) / "touchdesigner-cli" / "diagnostic-bridge.json"
+AGENT_MANIFEST_PATH = REPOSITORY_ROOT / "agent" / "manifest.json"
 
 EXECUTE_SOURCE = r"""
 import builtins
@@ -43,8 +44,10 @@ def _load_module(module_name, path):
 
 
 def install():
-    if str(app.build) != "2025.32050":  # type: ignore[name-defined]
-        raise RuntimeError(f"TouchDesigner 2025.32050 required; got {app.build}")  # type: ignore[name-defined]
+    locked = json.loads(AGENT_MANIFEST_PATH.read_text(encoding="utf-8"))
+    locked_build = locked["locked_touchdesigner_version"]
+    if str(app.build) != locked_build:  # type: ignore[name-defined]
+        raise RuntimeError(f"TouchDesigner {locked_build} required; got {app.build}")  # type: ignore[name-defined]
     project = op("/project1")  # type: ignore[name-defined]
     existing = op(BRIDGE_PATH)  # type: ignore[name-defined]
     if existing:

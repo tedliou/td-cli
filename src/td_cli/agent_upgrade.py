@@ -15,8 +15,9 @@ from pathlib import Path
 from typing import Any
 
 from td_cli import __version__
+from td_cli.operator_catalog import LOCKED_TOUCHDESIGNER_VERSION
 
-BUILD = "2025.32050"
+BUILD = LOCKED_TOUCHDESIGNER_VERSION
 LIMIT = 64 * 1024 * 1024
 SCRIPT_NAMES = (
     "agent_extension",

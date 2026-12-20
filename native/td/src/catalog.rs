@@ -12,8 +12,7 @@ pub fn catalog() -> &'static Value {
 }
 
 /// The locked-build create-support catalog, embedded from the Python package itself.
-const OPERATORS: &str =
-    include_str!("../../../src/td_cli/data/touchdesigner-2025.32050-operators.json");
+const OPERATORS: &str = include_str!("../../../src/td_cli/data/operator-catalog.json");
 
 pub fn operator_catalog() -> &'static Value {
     static PARSED: OnceLock<Value> = OnceLock::new();

@@ -23,6 +23,7 @@ from td_cli.command_catalog import (
     OPERATOR_STATE_FIELDS,
     SetOperatorStateInput,
 )
+from td_cli.operator_catalog import LOCKED_TOUCHDESIGNER_VERSION
 
 spec = importlib.util.spec_from_file_location("td_agent_extension", Path("agent/extension.py"))
 assert spec is not None and spec.loader is not None
@@ -32,7 +33,7 @@ AgentExt = module.AgentExt
 OperatorControl = module.OperatorControl
 OperatorCatalog = module.OperatorCatalog
 RUNTIME_OPERATOR_CATALOG = OperatorCatalog(
-    json.loads(Path("agent/touchdesigner-2025.32050-operators.json").read_text(encoding="utf-8"))
+    json.loads(Path("agent/operator-catalog.json").read_text(encoding="utf-8"))
 )
 
 
@@ -93,7 +94,7 @@ def isolated_touchdesigner_runtime():
     original_state = getattr(builtins, "_td_cli_agent_state", None)
     original_app = getattr(builtins, "app", None)
     builtins._td_cli_runtime_session_id = str(uuid.uuid4())
-    builtins.app = SimpleNamespace(build="2025.32050")
+    builtins.app = SimpleNamespace(build=LOCKED_TOUCHDESIGNER_VERSION)
     if hasattr(builtins, "_td_cli_agent_state"):
         del builtins._td_cli_agent_state
     try:
@@ -127,9 +128,7 @@ class FakeOwner:
     def op(self, name: str):
         if name == "operator_catalog":
             return SimpleNamespace(
-                text=Path("agent/touchdesigner-2025.32050-operators.json").read_text(
-                    encoding="utf-8"
-                )
+                text=Path("agent/operator-catalog.json").read_text(encoding="utf-8")
             )
         if name == "agent_manifest":
             return SimpleNamespace(text=Path("agent/manifest.json").read_text(encoding="utf-8"))
@@ -3151,7 +3150,7 @@ def test_agent_advertises_and_executes_all_typed_commands() -> None:
     operators = {item.path: item for item in (root, child_a, child_b)}
     agent = AgentExt(FakeOwner(), operator_lookup=operators.get)
 
-    assert agent.registration_payload()["td_build"] == "2025.32050"
+    assert agent.registration_payload()["td_build"] == LOCKED_TOUCHDESIGNER_VERSION
     assert set(agent.registration_payload()["capabilities"]) == set(COMMAND_CATALOG.capabilities)
     assert agent.execute_command({"name": "ops.get", "input": {"operator_path": "/project1"}}) == {
         "path": "/project1",
@@ -4165,7 +4164,7 @@ def test_phase_3_observation_binary_metadata_and_events_are_bounded() -> None:
         name="Sample.toe",
         folder="E:/td-cli",
         saveVersion="099",
-        saveBuild="2025.32050",
+        saveBuild=LOCKED_TOUCHDESIGNER_VERSION,
         saveTime="2026-08-09",
         saveOSName="Windows",
         saveOSVersion="11",

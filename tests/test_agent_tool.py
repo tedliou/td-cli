@@ -5,6 +5,7 @@ from pathlib import Path
 from typer.testing import CliRunner
 
 from td_cli.agent_tool import app, source_revision
+from td_cli.operator_catalog import LOCKED_TOUCHDESIGNER_VERSION
 
 
 def test_bundled_skill_install_is_offline_and_replacement_is_explicit(tmp_path):
@@ -51,14 +52,14 @@ def test_canonical_agent_sources_pass_structural_inspection() -> None:
     report = json.loads(result.stdout)
     assert report == {
         "agent_version": "1.0.0",
-        "locked_touchdesigner_version": "2025.32050",
+        "locked_touchdesigner_version": LOCKED_TOUCHDESIGNER_VERSION,
         "protocol_versions": [4],
         "required_files": [
             "extension.py",
             "socket_callbacks.py",
             "heartbeat_execute.py",
             "build_td.py",
-            "touchdesigner-2025.32050-operators.json",
+            "operator-catalog.json",
         ],
         "valid": True,
     }
@@ -69,7 +70,7 @@ def test_inspection_rejects_source_that_does_not_match_manifest(tmp_path: Path) 
         json.dumps(
             {
                 "agent_version": "0.1.0",
-                "locked_touchdesigner_version": "2025.32050",
+                "locked_touchdesigner_version": LOCKED_TOUCHDESIGNER_VERSION,
                 "protocol_versions": [4],
                 "required_files": ["missing.py"],
             }
@@ -87,7 +88,7 @@ def test_artifact_inspection_ties_tox_to_current_source_revision(tmp_path: Path)
     manifest = json.loads(Path("agent/manifest.json").read_text(encoding="utf-8"))
     evidence = {
         "source_revision": source_revision(Path("agent"), manifest["required_files"]),
-        "touchdesigner_version": "2025.32050",
+        "touchdesigner_version": LOCKED_TOUCHDESIGNER_VERSION,
         "operators": manifest["required_operators"],
         "artifact_sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
     }
@@ -119,6 +120,6 @@ def test_build_instructions_pin_current_revision_and_output(tmp_path: Path) -> N
     manifest = json.loads(Path("agent/manifest.json").read_text(encoding="utf-8"))
     revision = source_revision(Path("agent"), manifest["required_files"])
     assert result.exit_code == 0, result.output
-    assert "2025.32050" in result.stdout
+    assert LOCKED_TOUCHDESIGNER_VERSION in result.stdout
     assert revision in result.stdout
     assert str(output.resolve()) in result.stdout

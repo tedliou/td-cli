@@ -8,6 +8,8 @@ import pytest
 import socketio
 from aiohttp import ClientSession
 
+from td_cli.operator_catalog import LOCKED_TOUCHDESIGNER_VERSION
+
 TOKEN = "c" * 64
 INSTANCE_ID = "8cf81688-b9a4-4c39-9f92-31c77319c761"
 
@@ -82,7 +84,7 @@ async def register_agent(
             "instance_id": INSTANCE_ID,
             "protocol_versions": [4],
             "agent_version": "test-agent",
-            "td_build": "2025.32050",
+            "td_build": LOCKED_TOUCHDESIGNER_VERSION,
             "capabilities": ["ops.get"],
         },
     )

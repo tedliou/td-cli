@@ -9,9 +9,9 @@ from importlib.metadata import version
 from pathlib import Path
 
 from td_cli.licensing import license_files
+from td_cli.operator_catalog import LOCKED_TOUCHDESIGNER_VERSION
 
 RELEASE_VERSION = version("touchdesigner-cli")
-LOCKED_TOUCHDESIGNER_VERSION = "2025.32050"
 # Canonical SemVer from 0.1.0 on, with an optional alpha, beta, or rc pre-release; 0.0.x stays
 # unreleasable and build metadata is never accepted.
 RELEASE_VERSION_PATTERN = re.compile(

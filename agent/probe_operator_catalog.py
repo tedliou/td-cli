@@ -1,8 +1,10 @@
 """Generate the locked-build Operator catalog from a live TouchDesigner runtime.
 
-This module is a release-development probe, not part of the Agent Component runtime.
-Run it only in the disposable diagnostic project documented in
-``tools/td_diagnostic_bridge/README.md``.
+This module is a release-development probe, not part of the Agent Component runtime. Run it
+only in a disposable, unsaved project of the locked build named by ``manifest.json`` beside it:
+
+    probe = __import__("runpy").run_path(r"<repo>/agent/probe_operator_catalog.py")
+    probe["run_probe"](td, op("/project1"), app.build, False, r"<repo>/agent/operator-catalog.json")
 """
 
 import json
@@ -10,7 +12,6 @@ from pathlib import Path
 
 SCHEMA_VERSION = 1
 PROBE_REVISION = 2
-LOCKED_TOUCHDESIGNER_BUILD = "2025.32050"
 FAMILIES = ("COMP", "TOP", "CHOP", "POP", "DAT", "MAT", "SOP")
 
 # These categories are deliberately conservative. A matching Operator may be safe while idle,
@@ -235,11 +236,15 @@ def probe_operator_classes(operator_classes, container, *, experimental_build):
     return sorted(entries, key=lambda entry: entry["op_type"])
 
 
-def build_manifest(td_module, container, touchdesigner_build, *, experimental_build):
-    if str(touchdesigner_build) != LOCKED_TOUCHDESIGNER_BUILD:
-        raise RuntimeError(
-            f"TouchDesigner {LOCKED_TOUCHDESIGNER_BUILD} required; got {touchdesigner_build}"
-        )
+def locked_touchdesigner_build(manifest_path=None):
+    """The single locked build: ``locked_touchdesigner_version`` in the Agent manifest."""
+    path = Path(manifest_path) if manifest_path else Path(__file__).with_name("manifest.json")
+    return str(json.loads(path.read_text(encoding="utf-8"))["locked_touchdesigner_version"])
+
+
+def build_manifest(td_module, container, touchdesigner_build, *, experimental_build, locked_build):
+    if str(touchdesigner_build) != locked_build:
+        raise RuntimeError(f"TouchDesigner {locked_build} required; got {touchdesigner_build}")
     return {
         "schema_version": SCHEMA_VERSION,
         "probe_revision": PROBE_REVISION,
@@ -267,6 +272,7 @@ def run_probe(td_module, project_component, touchdesigner_build, experimental_bu
             probe_root,
             touchdesigner_build,
             experimental_build=experimental_build,
+            locked_build=locked_touchdesigner_build(),
         )
     finally:
         probe_root.destroy()

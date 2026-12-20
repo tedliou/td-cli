@@ -134,12 +134,14 @@ def test_build_manifest_is_sorted_and_serializes_deterministically() -> None:
         }
     )
 
-    manifest = catalog.build_manifest(namespace, container, "2025.32050", experimental_build=False)
+    manifest = catalog.build_manifest(
+        namespace, container, "1999.10000", experimental_build=False, locked_build="1999.10000"
+    )
     encoded = catalog.serialize_manifest(manifest)
 
     assert manifest["schema_version"] == 1
     assert manifest["probe_revision"] == 2
-    assert manifest["touchdesigner_build"] == "2025.32050"
+    assert manifest["touchdesigner_build"] == "1999.10000"
     assert manifest["experimental_build"] is False
     assert manifest["families"] == ["COMP", "TOP", "CHOP", "POP", "DAT", "MAT", "SOP"]
     assert [entry["op_type"] for entry in manifest["operators"]] == ["baseCOMP", "nullTOP"]
@@ -149,19 +151,18 @@ def test_build_manifest_is_sorted_and_serializes_deterministically() -> None:
 
 
 def test_locked_build_candidate_manifest_has_complete_schema_and_seven_families() -> None:
-    manifest = json.loads(
-        Path("agent/touchdesigner-2025.32050-operators.json").read_text(encoding="utf-8")
-    )
+    manifest = json.loads(Path("agent/operator-catalog.json").read_text(encoding="utf-8"))
     schema = json.loads(Path("agent/operator_catalog.schema.json").read_text(encoding="utf-8"))
     required = set(schema["$defs"]["operator"]["required"])
     allowed_statuses = {"supported", "conditional", "unsupported", "unknown"}
     allowed_effects = {"pure", "device", "file", "network", "process", "loader", "script"}
     operators = manifest["operators"]
 
-    assert manifest["touchdesigner_build"] == "2025.32050"
+    assert manifest["touchdesigner_build"] == catalog.locked_touchdesigner_build()
     assert manifest["experimental_build"] is False
     assert manifest["families"] == ["COMP", "TOP", "CHOP", "POP", "DAT", "MAT", "SOP"]
-    assert len(operators) == 680
+    # The probe enumerates every built-in type of the locked build; the floor catches a cut-off run.
+    assert len(operators) > 600
     assert [entry["op_type"] for entry in operators] == sorted(
         entry["op_type"] for entry in operators
     )
