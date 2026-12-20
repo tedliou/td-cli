@@ -60,7 +60,12 @@ def release_command(
 
 def _gh(*args: str) -> str:
     return subprocess.run(
-        ["gh", *args], capture_output=True, text=True, check=True, timeout=GH_TIMEOUT_SECONDS
+        ["gh", *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+        timeout=GH_TIMEOUT_SECONDS,
     ).stdout
 
 
