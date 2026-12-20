@@ -3,8 +3,9 @@
 Use Derivative's manual for semantics and installed CLI help for syntax; neither
 substitutes for reading the actual graph. Search the exact operator/class on
 `derivative.ca/UserGuide/` or `docs.derivative.ca` when its behavior matters.
-Some manual pages cover newer builds: td-cli's shipped catalog is validated on
-TouchDesigner 2025.32050. A newer manual feature is not proof of local support.
+Some manual pages cover newer builds: td-cli supports one locked TouchDesigner
+build, the `build` that `td --json instances list` reports. A newer manual feature is
+not proof of local support.
 
 | Question | Official reference and CLI discovery |
 | --- | --- |
@@ -22,8 +23,9 @@ manual as appropriate. A Select CHOP selects channels; avoid accidentally
 recomputing the user's public signals while wiring consumers.
 
 Prefer the existing supported typed commands. When a necessary operation is
-missing, report its narrow expected behavior and a reproducible limitation;
-do not embed arbitrary Python into another command to bypass the interface.
+missing, `td python execute` can do it in the Instance; also report the narrow
+expected behavior as a limitation of the typed interface. Do not hide Python in
+another command, such as a parameter expression, to bypass the interface.
 
 ## Keep the graph editable
 

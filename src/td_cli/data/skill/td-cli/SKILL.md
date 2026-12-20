@@ -40,8 +40,18 @@ index and Request ID. The global `--timeout` bounds the whole run. Earlier
 changes remain after failure; query the recorded Request before preparing a
 new plan. Do not rerun the original plan after an unknown outcome.
 
+Prefer the typed Commands: they validate input, report exact error codes, and roll
+a failed mutation back. When none covers the task (a TouchDesigner API the CLI does
+not expose, a computed query over many Operators, a one-off fix-up), `td python
+execute --code "<source>"` or `--file script.py` runs Python in the Instance as the
+Textport would, with `op`, `me` (the root COMP), `project`, `app` and the `td`
+module's names; the value of a final expression is returned. Read before writing,
+keep each run short (it holds TouchDesigner's main thread), and never resubmit one
+whose outcome is unknown. A `python_exception` keeps whatever the code changed
+before it raised; nothing is rolled back.
+
 Preserve the user's design and unsaved work. Verify the requested graph/value
 and save result, not merely a successful submission. Improve this skill from a
 reproduced usage failure: correct the smallest relevant reference rather than
-adding a new universal workflow. Its interface examples target td-cli 0.7.0;
+adding a new universal workflow. Its interface examples target td-cli 1.1.0;
 installed help is authoritative when versions differ.
