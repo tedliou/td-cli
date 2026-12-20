@@ -1328,7 +1328,7 @@
  },
  "test_offline_queries[argv0]#0": {
   "exit_code": 0,
-  "stdout": "{\"protocol_version\":4,\"data\":{\"commands\":[\"ops.get\",\"ops.inspect\",\"ops.children\",\"ops.connections\",\"ops.hierarchy.connections\",\"ops.state.get\",\"ops.state.set\",\"dat.text.get\",\"chop.values.get\",\"dat.text.set\",\"dat.table.get\",\"dat.table.replace\",\"dat.table.patch\",\"parameters.get\",\"parameters.page.create\",\"parameters.list\",\"parameters.set\",\"parameters.menu.set\",\"parameters.pulse\",\"parameters.sequence.get\",\"parameters.sequence.replace\",\"ops.create\",\"ops.rename\",\"ops.destroy\",\"ops.copy\",\"ops.move\",\"ops.tox.import\",\"ops.connect\",\"ops.disconnect\",\"ops.hierarchy.connect\",\"ops.hierarchy.disconnect\",\"project.snapshot\",\"project.metadata\",\"project.save\",\"binary.export\",\"events.read\",\"batch.execute\",\"plan.execute\"]}}\r\n",
+  "stdout": "{\"protocol_version\":4,\"data\":{\"commands\":[\"ops.get\",\"ops.inspect\",\"ops.children\",\"ops.connections\",\"ops.hierarchy.connections\",\"ops.state.get\",\"ops.state.set\",\"dat.text.get\",\"chop.values.get\",\"dat.text.set\",\"dat.table.get\",\"dat.table.replace\",\"dat.table.patch\",\"parameters.get\",\"parameters.page.create\",\"parameters.list\",\"parameters.set\",\"parameters.menu.set\",\"parameters.pulse\",\"parameters.sequence.get\",\"parameters.sequence.replace\",\"ops.create\",\"ops.rename\",\"ops.destroy\",\"ops.copy\",\"ops.move\",\"ops.tox.import\",\"ops.connect\",\"ops.disconnect\",\"ops.hierarchy.connect\",\"ops.hierarchy.disconnect\",\"project.snapshot\",\"project.metadata\",\"project.save\",\"binary.export\",\"events.read\",\"python.execute\",\"batch.execute\",\"plan.execute\"]}}\r\n",
   "stderr": "",
   "requests": [],
   "connections": 0
@@ -1370,7 +1370,7 @@
  },
  "test_offline_queries[argv1]#0": {
   "exit_code": 0,
-  "stdout": "{\r\n  \"commands\": [\r\n    \"ops.get\",\r\n    \"ops.inspect\",\r\n    \"ops.children\",\r\n    \"ops.connections\",\r\n    \"ops.hierarchy.connections\",\r\n    \"ops.state.get\",\r\n    \"ops.state.set\",\r\n    \"dat.text.get\",\r\n    \"chop.values.get\",\r\n    \"dat.text.set\",\r\n    \"dat.table.get\",\r\n    \"dat.table.replace\",\r\n    \"dat.table.patch\",\r\n    \"parameters.get\",\r\n    \"parameters.page.create\",\r\n    \"parameters.list\",\r\n    \"parameters.set\",\r\n    \"parameters.menu.set\",\r\n    \"parameters.pulse\",\r\n    \"parameters.sequence.get\",\r\n    \"parameters.sequence.replace\",\r\n    \"ops.create\",\r\n    \"ops.rename\",\r\n    \"ops.destroy\",\r\n    \"ops.copy\",\r\n    \"ops.move\",\r\n    \"ops.tox.import\",\r\n    \"ops.connect\",\r\n    \"ops.disconnect\",\r\n    \"ops.hierarchy.connect\",\r\n    \"ops.hierarchy.disconnect\",\r\n    \"project.snapshot\",\r\n    \"project.metadata\",\r\n    \"project.save\",\r\n    \"binary.export\",\r\n    \"events.read\",\r\n    \"batch.execute\",\r\n    \"plan.execute\"\r\n  ]\r\n}\r\n",
+  "stdout": "{\r\n  \"commands\": [\r\n    \"ops.get\",\r\n    \"ops.inspect\",\r\n    \"ops.children\",\r\n    \"ops.connections\",\r\n    \"ops.hierarchy.connections\",\r\n    \"ops.state.get\",\r\n    \"ops.state.set\",\r\n    \"dat.text.get\",\r\n    \"chop.values.get\",\r\n    \"dat.text.set\",\r\n    \"dat.table.get\",\r\n    \"dat.table.replace\",\r\n    \"dat.table.patch\",\r\n    \"parameters.get\",\r\n    \"parameters.page.create\",\r\n    \"parameters.list\",\r\n    \"parameters.set\",\r\n    \"parameters.menu.set\",\r\n    \"parameters.pulse\",\r\n    \"parameters.sequence.get\",\r\n    \"parameters.sequence.replace\",\r\n    \"ops.create\",\r\n    \"ops.rename\",\r\n    \"ops.destroy\",\r\n    \"ops.copy\",\r\n    \"ops.move\",\r\n    \"ops.tox.import\",\r\n    \"ops.connect\",\r\n    \"ops.disconnect\",\r\n    \"ops.hierarchy.connect\",\r\n    \"ops.hierarchy.disconnect\",\r\n    \"project.snapshot\",\r\n    \"project.metadata\",\r\n    \"project.save\",\r\n    \"binary.export\",\r\n    \"events.read\",\r\n    \"python.execute\",\r\n    \"batch.execute\",\r\n    \"plan.execute\"\r\n  ]\r\n}\r\n",
   "stderr": "",
   "requests": [],
   "connections": 0
@@ -6491,6 +6491,134 @@
   ],
   "connections": 1
  },
+ "test_other_submitting_commands[python execute-full]#0": {
+  "exit_code": 0,
+  "stdout": "{\"protocol_version\":4,\"data\":{\"request_id\":\"01890a5d-ac96-774b-bcce-b302099a8057\",\"instance_id\":\"7b0c3f5e-3c1d-4d55-9a8e-0c8b2f1d7a10\",\"command\":{\"name\":\"ops.get\",\"input\":{\"operator_path\":\"/project1\"}},\"status\":\"queued\",\"result\":null,\"error\":null},\"request\":{\"request_id\":\"01890a5d-ac96-774b-bcce-b302099a8057\",\"status\":\"queued\"}}\r\n",
+  "stderr": "",
+  "requests": [
+   [
+    "GET",
+    "/v3/health",
+    null
+   ],
+   [
+    "POST",
+    "/v3/requests",
+    {
+     "request_id": "01890a5d-ac96-774b-bcce-b302099a8057",
+     "command": {
+      "name": "python.execute",
+      "input": {
+       "source": "print('專案')\n1 + 1"
+      }
+     }
+    }
+   ]
+  ],
+  "connections": 1
+ },
+ "test_other_submitting_commands[python execute-input]#0": {
+  "exit_code": 0,
+  "stdout": "{\"protocol_version\":4,\"data\":{\"path\":\"/project1\",\"\\u540d\":1.0},\"request\":{\"request_id\":\"01890a5d-ac96-774b-bcce-b302099a8057\",\"status\":\"succeeded\"}}\r\n",
+  "stderr": "",
+  "requests": [
+   [
+    "GET",
+    "/v3/health",
+    null
+   ],
+   [
+    "POST",
+    "/v3/requests",
+    {
+     "request_id": "01890a5d-ac96-774b-bcce-b302099a8057",
+     "command": {
+      "name": "python.execute",
+      "input": {
+       "operator_path": "/p",
+       "n": 1.0
+      }
+     }
+    }
+   ],
+   [
+    "GET",
+    "/v3/requests/01890a5d-ac96-774b-bcce-b302099a8057?wait_ms=25000",
+    null
+   ]
+  ],
+  "connections": 1
+ },
+ "test_other_submitting_commands[python execute-minimal]#0": {
+  "exit_code": 0,
+  "stdout": "{\"protocol_version\":4,\"data\":{\"path\":\"/project1\",\"\\u540d\":1.0},\"request\":{\"request_id\":\"01890a5d-ac96-774b-bcce-b302099a8057\",\"status\":\"succeeded\"}}\r\n",
+  "stderr": "",
+  "requests": [
+   [
+    "GET",
+    "/v3/health",
+    null
+   ],
+   [
+    "POST",
+    "/v3/requests",
+    {
+     "request_id": "01890a5d-ac96-774b-bcce-b302099a8057",
+     "command": {
+      "name": "python.execute",
+      "input": {
+       "source": "op('/project1').name"
+      }
+     }
+    }
+   ],
+   [
+    "GET",
+    "/v3/requests/01890a5d-ac96-774b-bcce-b302099a8057?wait_ms=25000",
+    null
+   ]
+  ],
+  "connections": 1
+ },
+ "test_other_submitting_commands[python execute-partial]#0": {
+  "exit_code": 2,
+  "stdout": "{\"protocol_version\":4,\"error\":{\"code\":\"invalid_arguments\",\"message\":\"invalid_arguments\",\"details\":{},\"retryable\":false}}\r\n",
+  "stderr": "invalid_arguments\r\n",
+  "requests": [],
+  "connections": 0
+ },
+ "test_other_submitting_commands[python execute-stdin]#0": {
+  "exit_code": 0,
+  "stdout": "{\"protocol_version\":4,\"data\":{\"path\":\"/project1\",\"\\u540d\":1.0},\"request\":{\"request_id\":\"01890a5d-ac96-774b-bcce-b302099a8057\",\"status\":\"succeeded\"}}\r\n",
+  "stderr": "",
+  "requests": [
+   [
+    "GET",
+    "/v3/health",
+    null
+   ],
+   [
+    "POST",
+    "/v3/requests",
+    {
+     "request_id": "01890a5d-ac96-774b-bcce-b302099a8057",
+     "command": {
+      "name": "python.execute",
+      "input": {
+       "source_path": "/a",
+       "target_path": "/b"
+      }
+     }
+    }
+   ],
+   [
+    "GET",
+    "/v3/requests/01890a5d-ac96-774b-bcce-b302099a8057?wait_ms=25000",
+    null
+   ]
+  ],
+  "connections": 1
+ },
  "test_project_open_launches_detached[\\u5c08\\u6848 \\u8cc7\\u6599\\u593e]#0": {
   "exit_code": 0,
   "stdout": "{\"protocol_version\":4,\"data\":{\"pid\":18244,\"path\":\"<home>\\\\\\u5c08\\u6848 \\u8cc7\\u6599\\u593e\\\\scene.TOE\",\"status\":\"launched\"}}\r\n",
@@ -6546,6 +6674,158 @@
   "stderr": "process_launch_failed\r\n",
   "requests": [],
   "connections": 0
+ },
+ "test_python_execute[human-code-and-input]#0": {
+  "exit_code": 2,
+  "stdout": "",
+  "stderr": "invalid_arguments\r\n",
+  "requests": [],
+  "connections": 0
+ },
+ "test_python_execute[human-missing-file]#0": {
+  "exit_code": 2,
+  "stdout": "",
+  "stderr": "invalid_arguments\r\n",
+  "requests": [],
+  "connections": 0
+ },
+ "test_python_execute[human-stdin-file-with-bom]#0": {
+  "exit_code": 0,
+  "stdout": "{\r\n  \"path\": \"/project1\",\r\n  \"\\u540d\": 1.0\r\n}\r\n",
+  "stderr": "",
+  "requests": [
+   [
+    "GET",
+    "/v3/health",
+    null
+   ],
+   [
+    "POST",
+    "/v3/requests",
+    {
+     "request_id": "01890a5d-ac96-774b-bcce-b302099a8057",
+     "command": {
+      "name": "python.execute",
+      "input": {
+       "source": "import td\nop('/').name\n"
+      }
+     }
+    }
+   ],
+   [
+    "GET",
+    "/v3/requests/01890a5d-ac96-774b-bcce-b302099a8057?wait_ms=25000",
+    null
+   ]
+  ],
+  "connections": 1
+ },
+ "test_python_execute[human-traceback]#0": {
+  "exit_code": 5,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\r\n  File \"<td-cli>\", line 1, in <module>\r\nZeroDivisionError: division by zero\r\npython_exception\r\n",
+  "requests": [
+   [
+    "GET",
+    "/v3/health",
+    null
+   ],
+   [
+    "POST",
+    "/v3/requests",
+    {
+     "request_id": "01890a5d-ac96-774b-bcce-b302099a8057",
+     "command": {
+      "name": "python.execute",
+      "input": {
+       "source": "1/0"
+      }
+     }
+    }
+   ],
+   [
+    "GET",
+    "/v3/requests/01890a5d-ac96-774b-bcce-b302099a8057?wait_ms=25000",
+    null
+   ]
+  ],
+  "connections": 1
+ },
+ "test_python_execute[json-code-and-input]#0": {
+  "exit_code": 2,
+  "stdout": "{\"protocol_version\":4,\"error\":{\"code\":\"invalid_arguments\",\"message\":\"invalid_arguments\",\"details\":{},\"retryable\":false}}\r\n",
+  "stderr": "invalid_arguments\r\n",
+  "requests": [],
+  "connections": 0
+ },
+ "test_python_execute[json-missing-file]#0": {
+  "exit_code": 2,
+  "stdout": "{\"protocol_version\":4,\"error\":{\"code\":\"invalid_arguments\",\"message\":\"invalid_arguments\",\"details\":{},\"retryable\":false}}\r\n",
+  "stderr": "invalid_arguments\r\n",
+  "requests": [],
+  "connections": 0
+ },
+ "test_python_execute[json-stdin-file-with-bom]#0": {
+  "exit_code": 0,
+  "stdout": "{\"protocol_version\":4,\"data\":{\"path\":\"/project1\",\"\\u540d\":1.0},\"request\":{\"request_id\":\"01890a5d-ac96-774b-bcce-b302099a8057\",\"status\":\"succeeded\"}}\r\n",
+  "stderr": "",
+  "requests": [
+   [
+    "GET",
+    "/v3/health",
+    null
+   ],
+   [
+    "POST",
+    "/v3/requests",
+    {
+     "request_id": "01890a5d-ac96-774b-bcce-b302099a8057",
+     "command": {
+      "name": "python.execute",
+      "input": {
+       "source": "import td\nop('/').name\n"
+      }
+     }
+    }
+   ],
+   [
+    "GET",
+    "/v3/requests/01890a5d-ac96-774b-bcce-b302099a8057?wait_ms=25000",
+    null
+   ]
+  ],
+  "connections": 1
+ },
+ "test_python_execute[json-traceback]#0": {
+  "exit_code": 5,
+  "stdout": "{\"protocol_version\":4,\"error\":{\"code\":\"python_exception\",\"message\":\"python_exception\",\"details\":{\"request\":{\"request_id\":\"01890a5d-ac96-774b-bcce-b302099a8057\",\"instance_id\":\"7b0c3f5e-3c1d-4d55-9a8e-0c8b2f1d7a10\",\"command\":{\"name\":\"ops.get\",\"input\":{\"operator_path\":\"/project1\"}},\"status\":\"failed\",\"result\":null,\"error\":{\"code\":\"python_exception\",\"details\":{\"exception_type\":\"ZeroDivisionError\",\"traceback\":\"Traceback (most recent call last):\\n  File \\\"<td-cli>\\\", line 1, in <module>\\nZeroDivisionError: division by zero\\n\"}}}},\"retryable\":false},\"request\":{\"request_id\":\"01890a5d-ac96-774b-bcce-b302099a8057\",\"status\":\"failed\"}}\r\n",
+  "stderr": "python_exception\r\n",
+  "requests": [
+   [
+    "GET",
+    "/v3/health",
+    null
+   ],
+   [
+    "POST",
+    "/v3/requests",
+    {
+     "request_id": "01890a5d-ac96-774b-bcce-b302099a8057",
+     "command": {
+      "name": "python.execute",
+      "input": {
+       "source": "1/0"
+      }
+     }
+    }
+   ],
+   [
+    "GET",
+    "/v3/requests/01890a5d-ac96-774b-bcce-b302099a8057?wait_ms=25000",
+    null
+   ]
+  ],
+  "connections": 1
  },
  "test_queries_reject_an_instance_selector[argv0]#0": {
   "exit_code": 2,

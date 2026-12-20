@@ -665,6 +665,28 @@ class BinaryExportInput(OperatorInput):
     max_bytes: int = Field(default=194_560, ge=1, le=194_560)
 
 
+# The same UTF-8 budget as Text DAT content; a dispatch of this size is well inside the proven
+# SocketIO DAT envelope.
+MAX_PYTHON_SOURCE_BYTES = 32_768
+
+
+class PythonExecuteInput(StrictModel):
+    source: str = Field(
+        min_length=1,
+        description=(
+            "Python source run on the TouchDesigner main thread with the Textport globals; "
+            "the value of a final expression statement is returned."
+        ),
+    )
+
+    @field_validator("source")
+    @classmethod
+    def source_fits_limit(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > MAX_PYTHON_SOURCE_BYTES:
+            raise ValueError(f"source exceeds the {MAX_PYTHON_SOURCE_BYTES}-byte UTF-8 limit")
+        return value
+
+
 class EventsReadInput(StrictModel):
     after: int = Field(default=0, ge=0)
     limit: int = Field(default=100, ge=1, le=200)
@@ -877,6 +899,17 @@ def _parameter_page_result(result: dict[str, Any]) -> dict[str, Any]:
                 item["descriptor"] = _parameter_descriptor(item["descriptor"])
             if isinstance(item.get("value"), dict):
                 item["value"] = _parameter_result(item["value"])
+    return result
+
+
+def _python_result(result: dict[str, Any]) -> dict[str, Any]:
+    # The value travels as JSON text, so nulls inside it survive the Agent wire.
+    encoded = result.pop("value_json", None)
+    result["value"] = json.loads(encoded) if isinstance(encoded, str) else None
+    result.setdefault("value_repr", None)
+    for stream in ("stdout", "stderr"):
+        result.setdefault(stream, "")
+        result[f"{stream}_truncated"] = bool(result.get(f"{stream}_truncated", False))
     return result
 
 
@@ -1305,6 +1338,14 @@ COMMAND_CATALOG = CommandCatalog(
             ExecutionClass.BOUNDED_SCAN_OR_EXPORT,
         ),
         CommandDefinition(
+            "python.execute",
+            PythonExecuteInput,
+            CommandEffect.MUTATION,
+            # Trusted code, like a trusted TOX: never batched, never inside a Frame Batch.
+            ExecutionClass.TRUSTED_ASSET_MUTATION,
+            _python_result,
+        ),
+        CommandDefinition(
             "batch.execute",
             BatchExecuteInput,
             CommandEffect.READ_ONLY,
@@ -1356,6 +1397,7 @@ CommandInput = (
     | ProjectSaveInput
     | BinaryExportInput
     | EventsReadInput
+    | PythonExecuteInput
     | BatchExecuteInput
     | PlanExecuteInput
 )

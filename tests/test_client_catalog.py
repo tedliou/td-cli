@@ -24,8 +24,13 @@ def test_client_catalog_covers_every_td_command_and_command_schema() -> None:
             yield from leaves(child, (*path, name)) if "commands" in child else [(*path, name)]
 
     commands = set(leaves(catalog["cli"]))
-    assert len(commands) == 46
-    assert {("ops", "copy"), ("commands", "execute"), ("version",)} <= commands
+    assert len(commands) == 47
+    assert {
+        ("ops", "copy"),
+        ("commands", "execute"),
+        ("python", "execute"),
+        ("version",),
+    } <= commands
     global_options = {param["name"] for param in catalog["cli"]["params"]}
     assert global_options == {"version", "as_json", "timeout", "instance"}
     assert all("input_schema" in item for item in catalog["commands"].values())

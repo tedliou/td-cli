@@ -910,6 +910,12 @@ OTHERS = {
     ),
     "batch execute": Case(None, None, None, True),
     "events read": Case([], ["--after", "3", "--limit", "7", "--no-include-errors"], None, False),
+    "python execute": Case(
+        ["--code", "op('/project1').name"],
+        ["--code", "print('專案')\n1 + 1"],
+        ["--code", "1", "--file", "-"],
+        True,
+    ),
 }
 
 
@@ -1009,6 +1015,60 @@ def test_value_modes_and_paired_flags(argv, home):
 )
 def test_lone_refinements_match(argv, home):
     same(["--json", *argv, *FIXED], submission(), home)
+
+
+# Recorded from the native td: the Python td never had `python execute`.
+PYTHON_TRACEBACK = (
+    'Traceback (most recent call last):\n  File "<td-cli>", line 1, in <module>\n'
+    "ZeroDivisionError: division by zero\n"
+)
+
+
+@pytest.mark.parametrize(
+    ("argv", "stdin", "waits"),
+    [
+        pytest.param(
+            ["python", "execute", "--file", "-"],
+            "\ufeffimport td\nop('/').name\n".encode(),
+            (),
+            id="stdin-file-with-bom",
+        ),
+        pytest.param(["python", "execute", "--file", "missing.py"], None, (), id="missing-file"),
+        pytest.param(
+            ["python", "execute", "--code", "1", "--input", '{"source":"1"}'],
+            None,
+            (),
+            id="code-and-input",
+        ),
+        pytest.param(
+            ["python", "execute", "--code", "1/0"],
+            None,
+            (
+                (
+                    200,
+                    snapshot(
+                        status="failed",
+                        error={
+                            "code": "python_exception",
+                            "details": {
+                                "exception_type": "ZeroDivisionError",
+                                "traceback": PYTHON_TRACEBACK,
+                            },
+                        },
+                    ),
+                ),
+            ),
+            id="traceback",
+        ),
+    ],
+)
+@pytest.mark.parametrize("as_json", [True, False], ids=["json", "human"])
+def test_python_execute(argv, stdin, waits, as_json, home):
+    prefix = ["--json"] if as_json else []
+    native = same([*prefix, *argv, *FIXED], submission(*waits), home, stdin=stdin)
+    if waits and not as_json:
+        assert "ZeroDivisionError: division by zero" in native.stderr
+        assert native.stderr.rstrip().endswith("python_exception")
 
 
 def test_dedicated_options_and_input_are_exclusive(home):

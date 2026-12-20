@@ -50,7 +50,8 @@ impl Printer {
         echo(Stream::Out, &compact(&Value::Object(envelope)));
     }
 
-    /// Print the failure and return its exit code.
+    /// Print the failure and return its exit code. Without `--json`, a traceback the Request
+    /// reported (python.execute) comes before the code, as Python prints one.
     pub fn fail(&self, error: ClientError) -> i32 {
         let code = catalog::exit_code(&error.code);
         if self.json {
@@ -58,6 +59,13 @@ impl Printer {
                 Stream::Out,
                 &compact(&error_envelope(&error.code, error.details)),
             );
+        } else if let Some(traceback) = error
+            .details
+            .get("request")
+            .and_then(|request| request.pointer("/error/details/traceback"))
+            .and_then(Value::as_str)
+        {
+            echo(Stream::Err, traceback.trim_end());
         }
         echo(Stream::Err, &error.code);
         code

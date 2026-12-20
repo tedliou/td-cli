@@ -1,14 +1,19 @@
 """Canonical Agent Component extension source loaded by TouchDesigner."""
 
+import ast
 import base64
 import builtins
 import collections
+import contextlib
 import hashlib
+import io
 import json
+import linecache
 import math
 import os
 import re
 import time
+import traceback
 import uuid
 from pathlib import Path
 from typing import ClassVar
@@ -2923,6 +2928,11 @@ class AgentExt:
     FRAME_BATCH_BUDGET_SECONDS = 0.008
     # Room kept in an outcome for the envelope around a Frame Batch report.
     FRAME_BATCH_ENVELOPE_BYTES = 4 * 1024
+    # python.execute: the file name its tracebacks show, and the JSON-escaped size each of
+    # stdout, stderr, the returned value and the traceback is cut to, so that an outcome with all
+    # four stays well inside MAX_OUTCOME_BYTES.
+    PYTHON_FILENAME = "<td-cli>"
+    PYTHON_TEXT_LIMIT = 32 * 1024
 
     CAPABILITIES = tuple(OperatorControl.HANDLERS) + (
         "batch.execute",
@@ -2936,6 +2946,7 @@ class AgentExt:
         "project.snapshot",
         "project.snapshot:options",
         "project.save",
+        "python.execute",
         "ops.tox.import:root_child",
         "ops.tox.import:inventory_summary",
         "ops.destroy:inventory_summary",
@@ -3362,6 +3373,8 @@ class AgentExt:
             return self._project_metadata()
         if name == "project.save":
             return self._save_project(payload)
+        if name == "python.execute":
+            return self._execute_python(payload["source"])
         if name == "events.read":
             return self._events(payload)
         if name == "batch.execute":
@@ -3593,6 +3606,119 @@ class AgentExt:
             return {"path": str(path), "size_bytes": size, "sha256": digest}
         except Exception as error:
             raise AgentCommandError("project_save_outcome_unknown") from error
+
+    def _execute_python(self, source):
+        """Run Python as the Textport would, on the main thread inside the dispatch callback.
+
+        A final expression statement is evaluated and returned: as JSON text when it serializes,
+        otherwise as its repr. Nothing is rolled back when the code raises.
+        """
+        filename = self.PYTHON_FILENAME
+        try:
+            tree = ast.parse(source, filename, "exec")
+            final = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
+            body = compile(tree, filename, "exec")
+            expression = (
+                compile(ast.Expression(final.value), filename, "eval")
+                if final is not None
+                else None
+            )
+        except (SyntaxError, ValueError) as error:
+            # Nothing ran: the source did not compile.
+            raise AgentCommandError(
+                "python_syntax_error", self._python_error(error, None, "", "")
+            ) from None
+        namespace = self._python_namespace()
+        stdout, stderr = io.StringIO(), io.StringIO()
+        # Registered so that tracebacks quote the failing source lines.
+        linecache.cache[filename] = (len(source), None, source.splitlines(True), filename)
+        try:
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                exec(body, namespace)  # noqa: S102 - running the submitted code is the Command
+                value = eval(expression, namespace) if expression is not None else None
+        except BaseException as error:  # noqa: BLE001 - user code may raise SystemExit too
+            raise AgentCommandError(
+                "python_exception",
+                self._python_error(
+                    error, error.__traceback__, stdout.getvalue(), stderr.getvalue()
+                ),
+            ) from None
+        finally:
+            linecache.cache.pop(filename, None)
+        result = {"value_type": "none"}
+        if value is not None:
+            result.update(self._python_value(value))
+        for stream, text in (("stdout", stdout.getvalue()), ("stderr", stderr.getvalue())):
+            result[stream], result[f"{stream}_truncated"] = self._bounded_text(text)
+        return result
+
+    def _python_namespace(self):
+        """Fresh Textport-like globals for one run: the td module's names, td itself, and
+        ``me`` as the root COMP."""
+        namespace = {}
+        if _td_runtime is not None:
+            namespace.update(
+                (name, getattr(_td_runtime, name))
+                for name in dir(_td_runtime)
+                if not name.startswith("_")
+            )
+            namespace["td"] = _td_runtime
+        lookup = namespace.get("op") or self.operator_lookup
+        namespace.update(
+            __name__="__td_cli__",
+            __builtins__=builtins,
+            op=lookup,
+            me=lookup("/"),
+            project=self.project_info,
+            app=self.app_info,
+        )
+        return namespace
+
+    def _python_value(self, value):
+        try:
+            encoded = json.dumps(value, allow_nan=False, separators=(",", ":"))
+        except (TypeError, ValueError, RecursionError):
+            encoded = None
+        if encoded is not None:
+            bounded, truncated = self._bounded_text(encoded)
+            if not truncated:
+                return {"value_type": "json", "value_json": bounded}
+        try:
+            text = repr(value)
+        except Exception as error:  # noqa: BLE001 - a broken __repr__ must not lose the outcome
+            text = f"<{type(value).__name__} object; repr raised {type(error).__name__}>"
+        bounded, truncated = self._bounded_text(text)
+        return {"value_type": "repr", "value_repr": bounded, "value_truncated": truncated}
+
+    def _python_error(self, error, trace, stdout, stderr):
+        # Start the traceback at the submitted code, not at this Agent's own frames.
+        while trace is not None and trace.tb_frame.f_code.co_filename != self.PYTHON_FILENAME:
+            trace = trace.tb_next
+        text = "".join(traceback.format_exception(type(error), error, trace))
+        details = {"exception_type": type(error).__name__}
+        details["traceback"], details["traceback_truncated"] = self._bounded_text(text)
+        if isinstance(error, SyntaxError):
+            details.update(
+                (field, value)
+                for field, value in (("line", error.lineno), ("offset", error.offset))
+                if isinstance(value, int)
+            )
+        for stream, captured in (("stdout", stdout), ("stderr", stderr)):
+            details[stream], details[f"{stream}_truncated"] = self._bounded_text(captured)
+        return details
+
+    @classmethod
+    def _bounded_text(cls, text):
+        """Cut text so that its JSON-escaped form stays within PYTHON_TEXT_LIMIT."""
+        limit = cls.PYTHON_TEXT_LIMIT
+        if len(json.dumps(text)) - 2 <= limit:
+            return text, False
+        size = 0
+        for index, character in enumerate(text[:limit]):
+            size += len(json.dumps(character)) - 2
+            if size > limit:
+                return text[:index], True
+        return text[:limit], True
 
     def _project_metadata(self):
         if self.project_info is None:
