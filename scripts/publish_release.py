@@ -113,7 +113,9 @@ def main() -> None:
         check=True,
         timeout=BUILD_TIMEOUT_SECONDS,
     )
-    assets = sorted(path for path in OUTPUT.iterdir() if path.is_file())
+    assets = sorted(
+        (path for path in OUTPUT.iterdir() if path.is_file()), key=lambda path: path.name
+    )
     delete_drafts(repository, tag)
     with tempfile.TemporaryDirectory() as scratch:
         notes_file = Path(scratch) / "notes.md"

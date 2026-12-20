@@ -202,7 +202,8 @@ def test_release_refuses_a_stale_or_changed_committed_agent(
 def test_a_current_artifact_passes_regardless_of_line_endings(tmp_path: Path) -> None:
     agent = _write_agent(tmp_path)
     extension = agent / "extension.py"
-    extension.write_bytes(extension.read_bytes().replace(b"\n", b"\r\n"))
+    lf = extension.read_bytes().replace(b"\r\n", b"\n")
+    extension.write_bytes(lf.replace(b"\n", b"\r\n"))
 
     evidence = validate_agent_artifact(agent / "artifact/td-agent.tox", agent)
     assert evidence["touchdesigner_version"] == LOCKED_TOUCHDESIGNER_VERSION
