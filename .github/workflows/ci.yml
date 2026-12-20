@@ -1,12 +1,15 @@
 name: CI
 on:
   pull_request:
-    branches: [develop, main]
   push:
-    branches: [develop, main]
+    branches: [main]
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality-and-tests:
@@ -88,13 +91,17 @@ jobs:
             Pop-Location
           }
 
-  promotion-policy:
-    if: github.base_ref == 'main'
-    runs-on: windows-2022
+  # The only required check. It fails when a job it needs failed or was
+  # cancelled, and is not reported red when a newer push cancelled the run.
+  ci:
+    if: ${{ !cancelled() }}
+    needs: [quality-and-tests, executable-build-smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - shell: pwsh
-        env: { HEAD_REPO: "${{ github.event.pull_request.head.repo.full_name }}", HEAD_REF: "${{ github.head_ref }}" }
-        run: |
-          if ($env:HEAD_REPO -ne '${{ github.repository }}' -or $env:HEAD_REF -ne 'develop') {
-            throw 'Pull requests to main must promote the repository develop branch'
-          }
+      - run: |
+          case "$RESULTS" in
+            *failure*|*cancelled*) exit 1 ;;
+          esac
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
