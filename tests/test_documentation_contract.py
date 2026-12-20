@@ -31,12 +31,12 @@ def test_manuals_cross_link_and_share_stable_section_order() -> None:
 
 
 def test_runtime_reliability_skill_and_policy_owners_are_discoverable() -> None:
-    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    agents = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
     contributing = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
-    skill = ROOT / ".agents" / "skills" / "td-runtime-reliability" / "SKILL.md"
+    skill = ROOT / ".claude" / "skills" / "td-runtime-reliability" / "SKILL.md"
 
-    assert ".agents/skills/td-runtime-reliability/SKILL.md" in agents
-    assert "主 session" in agents
+    assert ".claude/skills/td-runtime-reliability/SKILL.md" in agents
+    assert "whetstone" in agents
     assert "## Pull requests" in contributing
     assert "README.zh-TW.md" in contributing
     assert skill.is_file()

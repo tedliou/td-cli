@@ -126,7 +126,7 @@ uv run python -m td_cli.agent_tool inspect-source agent
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete contribution workflow. Changes to the
 Protocol, Daemon runtime, RequestStore, Agent scheduler, or locked TouchDesigner acceptance must
-follow the [td-runtime-reliability skill](.agents/skills/td-runtime-reliability/SKILL.md).
+follow the [td-runtime-reliability skill](.claude/skills/td-runtime-reliability/SKILL.md).
 
 <!-- doc-section: daemon -->
 

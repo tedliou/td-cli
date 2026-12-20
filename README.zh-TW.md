@@ -114,7 +114,7 @@ uv lock --check
 
 完整貢獻流程見 [CONTRIBUTING.md](CONTRIBUTING.md)。Protocol、Daemon runtime、RequestStore、
 Agent scheduler 或 locked TouchDesigner 驗收變更，必須遵循
-[td-runtime-reliability skill](.agents/skills/td-runtime-reliability/SKILL.md)。
+[td-runtime-reliability skill](.claude/skills/td-runtime-reliability/SKILL.md)。
 
 <!-- doc-section: daemon -->
 

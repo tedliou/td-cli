@@ -27,7 +27,7 @@ Use this workflow before changing a runtime seam and again before declaring it c
    behind a deeper Interface, never by adding forwarding wrappers. Following SWEBOK's risk-based
    testing principle, spend integration and locked-runtime cost on distinct high-impact failure
    modes and delete subset reruns or tests already proved at a smaller seam.
-6. Use locked TouchDesigner 2025.32050 only for facts substitutes cannot prove: callback and
+6. Use the locked TouchDesigner build (`agent/manifest.json`) only for facts substitutes cannot prove: callback and
    scheduler thread, paused-timeline progress, graph mutation, frame stall, reconnect, process
    death, Agent reload, and retained-outcome replay. Record the build, artifact identity, exact
    probes, measurements, margins, and observed outcomes. A failed required probe blocks release.
