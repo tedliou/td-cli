@@ -4,6 +4,7 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
+from td_cli import __version__
 from td_cli.agent_tool import app, source_revision
 from td_cli.operator_catalog import LOCKED_TOUCHDESIGNER_VERSION
 
@@ -51,7 +52,7 @@ def test_canonical_agent_sources_pass_structural_inspection() -> None:
     assert result.exit_code == 0, result.output
     report = json.loads(result.stdout)
     assert report == {
-        "agent_version": "1.0.0",
+        "agent_version": __version__,
         "locked_touchdesigner_version": LOCKED_TOUCHDESIGNER_VERSION,
         "protocol_versions": [4],
         "required_files": [
@@ -110,6 +111,18 @@ def test_artifact_inspection_ties_tox_to_current_source_revision(tmp_path: Path)
     damaged = CliRunner().invoke(app, ["inspect-artifact", str(artifact), "--source", "agent"])
     assert damaged.exit_code == 1
     assert "digest" in damaged.stderr
+
+    evidence["artifact_sha256"] = hashlib.sha256(b"replaced").hexdigest()
+    evidence["touchdesigner_version"] = "1999.10000"
+    artifact.with_suffix(".tox.manifest.json").write_text(json.dumps(evidence), encoding="utf-8")
+    other_build = CliRunner().invoke(app, ["inspect-artifact", str(artifact), "--source", "agent"])
+    assert other_build.exit_code == 1
+    assert f"1999.10000, not the locked {LOCKED_TOUCHDESIGNER_VERSION}" in other_build.stderr
+
+    artifact.with_suffix(".tox.manifest.json").unlink()
+    missing = CliRunner().invoke(app, ["inspect-artifact", str(artifact), "--source", "agent"])
+    assert missing.exit_code == 1
+    assert "missing" in missing.stderr
 
 
 def test_build_instructions_pin_current_revision_and_output(tmp_path: Path) -> None:

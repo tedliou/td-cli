@@ -51,8 +51,13 @@ uv run ruff format --check .
 uv run mypy src
 uv lock --check
 uv run python -m td_cli.agent_tool inspect-source agent
+uv run td-agent inspect-artifact
 git diff --check
 ```
+
+`td-agent.tox` is built in the locked TouchDesigner and committed as `agent/artifact/td-agent.tox`
+with its build manifest. Any change to `agent/manifest.json` or its required files, a version bump
+included, needs a rebuild there; the `agent-artifact` CI job fails until it is committed.
 
 Add focused packaging or locked-runtime checks when the specification changes those seams. CI should run each
 test once; avoid a second invocation of files already included by the full suite.

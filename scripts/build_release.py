@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 from td_cli.licensing import license_files
-from td_cli.release import package_release
+from td_cli.release import package_release, validate_agent_artifact
 
 NATIVE_TD = Path("native/td")
 # The license inventory covers the GNU toolchain runtime; an MSVC build would link other code.
@@ -57,13 +57,15 @@ def build_native_td(binaries: Path, source_epoch: int) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--agent-stage", type=Path, required=True)
+    parser.add_argument("--agent-source", type=Path, default=Path("agent"))
     parser.add_argument("--output", type=Path, default=Path("release-dist"))
     parser.add_argument("--source-epoch", type=int, required=True)
-    parser.add_argument("--source-commit", required=True)
+    parser.add_argument("--source-commit")
     parser.add_argument("--skip-build", action="store_true")
     args = parser.parse_args()
     license_files(Path("."), check_runtime=True)
+    # Refuse a stale committed Agent Component before spending minutes on the executables.
+    validate_agent_artifact(args.agent_source / "artifact" / "td-agent.tox", args.agent_source)
     binaries = Path("dist")
     if not args.skip_build:
         env = {**os.environ, "PYTHONHASHSEED": "0", "SOURCE_DATE_EPOCH": str(args.source_epoch)}
@@ -92,10 +94,10 @@ def main() -> None:
                 )
     artifacts = package_release(
         binaries,
-        args.agent_stage,
+        args.agent_source,
         args.output,
         source_epoch=args.source_epoch,
-        expected_commit=args.source_commit,
+        source_commit=args.source_commit,
     )
     print("\n".join(str(path) for path in artifacts))
 

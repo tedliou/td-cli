@@ -1,2 +1,5 @@
 # Preserve upstream license snapshots and their recorded SHA-256 on Windows.
 LICENSES/** -text -whitespace
+# The committed Agent Component: its build manifest records the exact bytes.
+agent/artifact/td-agent.tox binary
+agent/artifact/td-agent.tox.manifest.json -text

@@ -9,7 +9,7 @@ import threading
 from pathlib import Path
 
 import pytest
-from test_release_packaging import _write_agent_stage, _write_executables
+from test_release_packaging import _write_agent, _write_executables
 
 from td_cli.release import package_release
 
@@ -19,9 +19,9 @@ def test_installer_verifies_nested_license_files_on_same_version(tmp_path: Path)
     source = tmp_path / "source"
     source.mkdir()
     _write_executables(source)
-    _write_agent_stage(source)
+    agent = _write_agent(source)
     output = tmp_path / "release"
-    package_release(source, source, output, source_epoch=1_700_000_000)
+    package_release(source, agent, output, source_epoch=1_700_000_000)
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(output))
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -95,9 +95,9 @@ def test_installer_upgrade_replaces_current_junction_and_keeps_old_version(
     source = tmp_path / "source"
     source.mkdir()
     _write_executables(source)
-    _write_agent_stage(source)
+    agent = _write_agent(source)
     output = tmp_path / "release"
-    package_release(source, source, output, source_epoch=1_700_000_000)
+    package_release(source, agent, output, source_epoch=1_700_000_000)
     install = tmp_path / "installed"
     old_version = install / "versions" / "0.0.1"
     old_version.mkdir(parents=True)
