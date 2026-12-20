@@ -7,7 +7,7 @@
 用 [whetstone](https://github.com/tedliou/whetstone) 開發：`/align` → `/specify` → `/implement` → `/deliver`。spec 是 draft PR，不開 issue；用語在 `GLOSSARY.md`，架構決策在 `docs/adr/`。
 
 - 一份 spec 一條分支、一個 PR，目標是 `main`，squash merge，PR 標題用 Conventional Commits。
-- `main` 只能經 PR 改動，必要檢查是 CI 的 `ci` job。
+- `main` 只能經 PR 改動，必要檢查是 CI 的 `ci` job 與審核閘門 `gate / gate`（Whetstone 的 `docs/gate.md`）。閘門核准後由 auto-merge 合併，session 只把 PR 標成 ready，不自己合併。
 - 發版流程在 `docs/release-operations.md`。只有使用者要求發版時才改版號。
 - 完整檢查的指令在 `CONTRIBUTING.md`。
 

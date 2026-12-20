@@ -32,8 +32,16 @@ def _jobs(text: str) -> list[str]:
 
 
 def test_merging_to_main_is_releasing() -> None:
-    """The only workflow is CI; its release job publishes from main after ci passes."""
-    assert sorted(path.name for path in Path(".github/workflows").glob("*.yml")) == ["ci.yml"]
+    """CI is the only workflow that runs on main; its release job publishes after ci passes.
+
+    gate.yml runs only on pull requests (the Whetstone PR gate), so it never releases.
+    """
+    assert sorted(path.name for path in Path(".github/workflows").glob("*.yml")) == [
+        "ci.yml",
+        "gate.yml",
+    ]
+    gate = Path(".github/workflows/gate.yml").read_text(encoding="utf-8")
+    assert "\n  pull_request:" in gate and "push:" not in gate
     assert "workflow_dispatch" not in CI.read_text(encoding="utf-8")
     release = _job("release")
     assert "if: github.event_name == 'push' && github.ref == 'refs/heads/main'" in release
@@ -93,7 +101,8 @@ def test_workflows_pin_actions_to_commit_shas() -> None:
         text = path.read_text(encoding="utf-8")
         for line in text.splitlines():
             if "uses:" in line:
-                assert "@" in line and len(line.rsplit("@", 1)[1].strip()) == 40
+                ref = line.split("#", 1)[0].rsplit("@", 1)
+                assert len(ref) == 2 and len(ref[1].strip()) == 40
 
 
 def test_hosted_executable_smoke_runs_the_daemon_lifecycle() -> None:
