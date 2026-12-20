@@ -107,6 +107,12 @@ def test_probe_records_verified_shape_and_conservative_status() -> None:
     assert video.destroyed is True
 
 
+def test_script_and_tracking_device_types_are_never_pure() -> None:
+    assert catalog.side_effect_class("scriptPOP") == "script"
+    assert catalog.side_effect_class("nuitrackCHOP") == "device"
+    assert catalog.side_effect_class("nuitrackTOP") == "device"
+
+
 def test_probe_rejects_inexact_create_result() -> None:
     requested = operator_class("noiseTOP")
     inexact = FakeNode("nullTOP", "TOP")

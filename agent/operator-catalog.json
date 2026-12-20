@@ -5150,8 +5150,8 @@
       "notes": [],
       "op_type": "nuitrackCHOP",
       "outputs": 1,
-      "side_effect_class": "pure",
-      "status": "supported",
+      "side_effect_class": "device",
+      "status": "conditional",
       "supported_on_os": true
     },
     {
@@ -5164,8 +5164,8 @@
       "notes": [],
       "op_type": "nuitrackTOP",
       "outputs": 1,
-      "side_effect_class": "pure",
-      "status": "supported",
+      "side_effect_class": "device",
+      "status": "conditional",
       "supported_on_os": true
     },
     {
@@ -7334,8 +7334,8 @@
       "notes": [],
       "op_type": "scriptPOP",
       "outputs": 1,
-      "side_effect_class": "pure",
-      "status": "supported",
+      "side_effect_class": "script",
+      "status": "conditional",
       "supported_on_os": true
     },
     {
