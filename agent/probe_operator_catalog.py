@@ -3,7 +3,7 @@
 This module is a release-development probe, not part of the Agent Component runtime. Run it
 only in a disposable, unsaved project of the locked build named by ``manifest.json`` beside it:
 
-    probe = __import__("runpy").run_path(r"<repo>/agent/probe_operator_catalog.py")
+    import runpy, td; probe = runpy.run_path(r"<repo>/agent/probe_operator_catalog.py")
     probe["run_probe"](td, op("/project1"), app.build, False, r"<repo>/agent/operator-catalog.json")
 """
 

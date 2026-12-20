@@ -91,6 +91,7 @@ def build(source_dir, output_path, source_revision):
         configure_agent_runtime(agent, extension_dat, heartbeat_dat, socket_dat, auth)
         socket_dat.par.active = False
         auth.clear()
+        output.parent.mkdir(parents=True, exist_ok=True)
         agent.save(str(output))
     finally:
         del builtins._td_cli_building_artifact
