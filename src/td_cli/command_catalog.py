@@ -906,7 +906,9 @@ def _python_result(result: dict[str, Any]) -> dict[str, Any]:
     # The value travels as JSON text, so nulls inside it survive the Agent wire.
     encoded = result.pop("value_json", None)
     result["value"] = json.loads(encoded) if isinstance(encoded, str) else None
+    result.setdefault("value_type", "none")
     result.setdefault("value_repr", None)
+    result["value_truncated"] = bool(result.get("value_truncated", False))
     for stream in ("stdout", "stderr"):
         result.setdefault(stream, "")
         result[f"{stream}_truncated"] = bool(result.get(f"{stream}_truncated", False))

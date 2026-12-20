@@ -112,6 +112,7 @@ def test_a_final_expression_returns_its_json_value_and_print_is_captured() -> No
             "missing": None,
         },
         "value_repr": None,
+        "value_truncated": False,
         "stdout": "built 2\n",
         "stderr": "",
         "stdout_truncated": False,
